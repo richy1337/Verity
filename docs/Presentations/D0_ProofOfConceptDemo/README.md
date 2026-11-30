@@ -31,7 +31,7 @@ The timed demonstration runs about 3 minutes 39 seconds after setup. Keep the de
    uv run --locked python -m poc.walkthrough image "$samples/blue-marble.jpg"
    ```
 
-2. **1:01–2:00 · Raymond · Pilot results.** Run the benchmark command below. It recomputes held-out metrics from saved predictions. The Fall report's experiment scripts can rerun the original training and inference with the documented datasets and pinned dependencies. A November 30 CPU rerun reproduced the saved predictions, split manifests, and non-runtime metrics for both pilots with the pinned packages. The planned pretrained comparisons still need evaluation.
+2. **1:01–2:00 · Raymond · Pilot results.** Run the benchmark command below. It recomputes held-out metrics from saved predictions. The Fall report's experiment scripts can rerun the original training and inference with the documented datasets and pinned dependencies. A November 30 CPU rerun reproduced the saved predictions, split manifests, and non-runtime metrics for both pilots with the pinned packages. For questions about pretrained detectors, keep the [offline comparison](../../CDs/MLReport/experiment/README.md#pretrained-comparisons) available.
 
    ```sh
    uv run --locked verity-bench
@@ -73,7 +73,7 @@ uv run --locked python test/fixtures/generate.py --seed 42 --output "$(mktemp -d
 
 ## Interview and code review
 
-- **What does the PoC establish?** The service can validate a selection and explain observed signals without giving a direction. The pilots show where a directional detector would be unreliable. The remaining work is to test the frozen pretrained candidates with the planned baselines and subgroup audits.
+- **What does the PoC establish?** The service can validate a selection and explain observed signals without giving a direction. The pilots show where a directional detector would be unreliable. The offline pretrained comparison uses the original PoC samples. Revision 0 still needs representative subgroup and manipulation validation.
 - **Where is the code?** `src/poc/walkthrough.py` submits one local request and displays the matching response. `src/backend/main.py` validates inside a separate worker and stops the worker on timeout. `src/benchmark/cli.py` counts outcomes from saved predictions and compares metrics on identical assessed rows.
 - **Why report two false-positive rates?** Both count the same false flags. The assessed rate divides by authentic items that received a direction. The all-eligible rate divides by every eligible authentic item. Coverage shows how often the candidate gave a direction.
 
