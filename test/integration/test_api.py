@@ -47,6 +47,13 @@ def test_valid_check_returns_status_uncertainty_and_signals(modality, payload):
     assert data["signals"] and all(s["source"] == "observed_signal" for s in data["signals"])
 
 
+def test_text_without_words_abstains_without_statistics():
+    response = post("text", ("-" * 80 + ".") * 2)
+    assert response.status_code == 200
+    assert response.json()["status"] == "inconclusive"
+    assert response.json()["signals"] == []
+
+
 # Each row is (modality, payload, expected rejection code).
 @pytest.mark.parametrize(
     ("modality", "payload", "code"),

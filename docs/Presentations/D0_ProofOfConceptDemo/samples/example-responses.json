@@ -3,6 +3,7 @@
     "title": "Text assessment",
     "response": {
       "status": "completed",
+      "direction": "higher",
       "summary_label": "The example detector flagged a writing-pattern signal.",
       "false_positive_warning": "Authentic writing can also trigger this signal.",
       "uncertainty": "This pattern provides limited evidence about authorship.",
@@ -35,6 +36,9 @@
   },
   {
     "title": "Analysis unavailable",
-    "response": {"status": "failed"}
+    "response": {
+      "status": "failed",
+      "reason": "The example worker did not return before its deadline."
+    }
   }
 ]

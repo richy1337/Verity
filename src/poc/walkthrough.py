@@ -3,16 +3,19 @@
 import argparse
 import base64
 import json
+import re
 import sys
-import time
 from http.client import HTTPConnection, HTTPException
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
+from backend.constants import LIMIT_NO_GUARANTEE, MAX_IMAGE_SIZE, MAX_RESPONSE_TIME, MAX_TEXT_LENGTH
 
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
-SOCKET_TIMEOUT_SECONDS = 12
+SOCKET_TIMEOUT_SECONDS = MAX_RESPONSE_TIME + 2
+MAX_RESPONSE_BYTES = 256_000
 ANALYZE_PATH = "/api/v1/analyze"
 EVIDENCE_SOURCES = {
     "observed_signal": "Observed Input Signal",
@@ -26,22 +29,25 @@ UNASSESSED_STATUSES = {
 }
 
 
-def submit(input_path, modality, port):
+def submit(input_path: Path, modality: str, port: int) -> dict[str, Any]:
+    if not input_path.is_file():
+        raise ValueError("Select a readable file.")
+    # A UTF-8 code point can take up to four bytes.
+    max_bytes = MAX_TEXT_LENGTH * 4 if modality == "text" else MAX_IMAGE_SIZE
+    with input_path.open("rb") as sample:
+        content = sample.read(max_bytes + 1)
+    if len(content) > max_bytes:
+        raise ValueError("The sample exceeds the input size limit.")
+
     if modality == "text":
-        payload = input_path.read_bytes().decode("utf-8")
+        payload = content.decode("utf-8")
+        if len(payload) > MAX_TEXT_LENGTH:
+            raise ValueError(f"Select at most {MAX_TEXT_LENGTH:,} characters.")
     else:
-        payload = base64.b64encode(input_path.read_bytes()).decode("ascii")
+        payload = base64.b64encode(content).decode("ascii")
 
     request_id = str(uuid4())
-    request = {
-        "req_id": request_id,
-        "session_token": str(uuid4()),
-        "modality": modality,
-        "payload": payload,
-        "source_origin": f"http://{HOST}:{port}",
-        "consent_granted": False,
-        "client_timestamp_ms": time.time_ns() // 1_000_000,
-    }
+    request = {"req_id": request_id, "modality": modality, "payload": payload}
     connection = HTTPConnection(HOST, port, timeout=SOCKET_TIMEOUT_SECONDS)
     try:
         connection.request(
@@ -51,9 +57,20 @@ def submit(input_path, modality, port):
             headers={"Content-Type": "application/json"},
         )
         with connection.getresponse() as response:
-            if not 200 <= response.status < 300:
+            if response.status == 503:
+                raise ValueError("The analysis service is busy (HTTP 503). Try again.")
+            if not (200 <= response.status < 300 or response.status == 422):
                 raise ValueError(f"Analysis endpoint returned HTTP {response.status}.")
-            result = json.load(response)
+            body = response.read(MAX_RESPONSE_BYTES + 1)
+            if len(body) > MAX_RESPONSE_BYTES:
+                raise ValueError("The service response exceeded the size limit.")
+            result = json.loads(body)
+            if response.status == 422:
+                error = result.get("error") if isinstance(result, dict) else None
+                code = error.get("code") if isinstance(error, dict) else None
+                if isinstance(code, str) and re.fullmatch(r"[a-z_]{1,64}", code):
+                    raise ValueError(f"Input rejected (HTTP 422, {code}).")
+                raise ValueError("Input rejected (HTTP 422).")
     finally:
         connection.close()
 
@@ -62,7 +79,7 @@ def submit(input_path, modality, port):
     return result
 
 
-def display_text(value, field):
+def display_text(value: object, field: str) -> str:
     if not isinstance(value, str):
         raise ValueError(f"The response is missing readable {field}.")
     text = "".join(char if char.isprintable() else " " for char in value).strip()
@@ -71,20 +88,27 @@ def display_text(value, field):
     return text
 
 
-def result_lines(result):
+def result_lines(result: dict[str, Any]) -> list[str]:
     status = result.get("status")
     if not isinstance(status, str):
         raise ValueError("The response has no recognized analysis status.")
     if status in UNASSESSED_STATUSES:
-        return [f"Status  {status}", UNASSESSED_STATUSES[status]]
+        lines = [f"Status  {status}", UNASSESSED_STATUSES[status]]
+        reason = result.get("reason") or result.get("uncertainty")
+        if status in {"failed", "cancelled"} and reason:
+            lines.append(display_text(reason, "failure explanation"))
+        return lines
     if status not in {"completed", "inconclusive"}:
         raise ValueError("The response has no recognized analysis status.")
 
     lines = [f"Status  {status}"]
     if status == "completed":
+        direction = result.get("direction")
+        if direction not in ("higher", "lower"):
+            raise ValueError("The completed response is missing a recognized direction.")
         lines.append(display_text(result.get("summary_label"), "assessment summary"))
         warning = result.get("false_positive_warning")
-        if warning is not None:
+        if direction == "higher" or warning is not None:
             lines.append(display_text(warning, "false-positive warning"))
     uncertainty = display_text(result.get("uncertainty"), "uncertainty")
     lines.extend(["", "Uncertainty", uncertainty])
@@ -94,7 +118,9 @@ def result_lines(result):
         raise ValueError("The response is missing required evidence.")
     lines.extend(["", "Evidence"])
     for signal in signals:
-        source = signal.get("source") if isinstance(signal, dict) else None
+        if not isinstance(signal, dict):
+            raise ValueError("The response contains unreadable evidence.")
+        source = signal.get("source")
         if not isinstance(source, str) or source not in EVIDENCE_SOURCES:
             raise ValueError("The response contains evidence with an unknown source.")
         summary = display_text(signal.get("summary"), "evidence summary")
@@ -105,17 +131,16 @@ def result_lines(result):
 
     limitations = result.get("limitations")
     steps = result.get("verification_steps")
-    if not isinstance(limitations, list) or (status == "completed" and not limitations):
+    if not isinstance(limitations, list) or not limitations:
         raise ValueError("The response is missing required limitations.")
     if not isinstance(steps, list) or not steps:
         raise ValueError("The response is missing verification guidance.")
-    if limitations:
-        lines.extend(["", "Limitations"])
-        lines.extend(f"- {display_text(item, 'limitation')}" for item in limitations)
-    lines.extend(["", "Next verification step"])
-    lines.append(display_text(steps[0], "verification step"))
-    lines.append("")
-    lines.append("Independent evidence is required to establish authenticity or fraud.")
+    lines.extend(["", "Limitations"])
+    lines.extend(f"- {display_text(item, 'limitation')}" for item in limitations)
+    lines.extend(["", "Next verification steps"])
+    lines.extend(f"- {display_text(step, 'verification step')}" for step in steps)
+    if LIMIT_NO_GUARANTEE not in limitations:
+        lines.extend(["", LIMIT_NO_GUARANTEE])
     return lines
 
 
@@ -151,9 +176,9 @@ def main():
             exit_code = 0
         else:
             result = submit(args.sample, args.mode, args.port)
-            title = f"Verity PoC | {args.mode.capitalize()} assessment"
+            title = f"Verity PoC | Live service | {args.mode.capitalize()} check"
             displays = [(title, result_lines(result))]
-            exit_code = 0 if result["status"] in {"completed", "inconclusive"} else 1
+            exit_code = 0 if result["status"] in {"completed", "inconclusive", "pending"} else 1
     except UnicodeError:
         print("Invalid text encoding in sample or response.", file=sys.stderr)
     except json.JSONDecodeError:
@@ -162,13 +187,13 @@ def main():
         print(error, file=sys.stderr)
     except TimeoutError:
         print("The local analysis service timed out.", file=sys.stderr)
+    except HTTPException:
+        print("The service returned an invalid HTTP response.", file=sys.stderr)
     except OSError as error:
         if error.filename is None:
             print(f"Could not reach service on {HOST}:{args.port}.", file=sys.stderr)
         else:
             print(f"Could not read the sample file: {error.strerror}", file=sys.stderr)
-    except HTTPException:
-        print("The service returned an invalid HTTP response.", file=sys.stderr)
     else:
         blocks = (f"{title}\n\n" + "\n".join(lines) for title, lines in displays)
         print("\n\n".join(blocks))
