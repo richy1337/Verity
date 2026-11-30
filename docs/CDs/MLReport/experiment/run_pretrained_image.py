@@ -1,4 +1,4 @@
-"""Compare fixed-prompt CLIP with baselines on the frozen Tiny-GenImage pilot."""
+"""Compare CLIP candidates with baselines on the frozen Tiny-GenImage pilot."""
 
 import argparse
 import gzip
@@ -16,7 +16,7 @@ import torchvision
 import transformers
 from PIL import Image, ImageOps
 from run_image import describe, fit
-from run_text import CEILING, DELTA, FLOOR, SEED, TARGET, choose_margin, outputs
+from run_text import CEILING, DELTA, FLOOR, SEED, TARGET, choose_margin, decision_masks, outputs
 from torchvision.models import ResNet18_Weights, resnet18
 from transformers import CLIPModel, CLIPProcessor
 
@@ -36,6 +36,7 @@ CLIP_FILES = {
 RESNET_URL = "https://download.pytorch.org/models/resnet18-f37072fd.pth"
 RESNET_SHA = "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
 PROMPTS = ("a photograph taken with a camera", "an AI-generated image")
+THRESHOLD_STEP = 5  # Hundredths of the score.
 
 
 def checksum(path):
@@ -92,6 +93,16 @@ def clip_scores(images, model, processor, device):
 
 
 @torch.inference_mode()
+def clip_embeddings(images, model, processor, device):
+    features = []
+    for start in range(0, len(images), 16):
+        inputs = processor(images=images[start : start + 16], return_tensors="pt").to(device)
+        embeddings = model.get_image_features(pixel_values=inputs["pixel_values"])
+        features.append(torch.nn.functional.normalize(embeddings, dim=-1).cpu().numpy())
+    return np.vstack(features)
+
+
+@torch.inference_mode()
 def resnet_features(images, model, transform, device):
     features = []
     for start in range(0, len(images), 16):
@@ -110,8 +121,39 @@ def gates(metrics):
     }
 
 
-def compare_baseline(y, p, margin, predicted):
-    metrics = outputs(y, p, margin, predicted)
+def choose_thresholds(y, p, baseline):
+    """Choose two score cutoffs using validation only."""
+    trials = []
+    for low in range(0, 51, THRESHOLD_STEP):
+        for high in range(50, 101, THRESHOLD_STEP):
+            thresholds = (low / 100, high / 100)
+            result = outputs(y, p, None, baseline, thresholds=thresholds)
+            result["thresholds"] = thresholds
+            trials.append(result)
+
+    covered = [row for row in trials if row["coverage"] >= FLOOR]
+    feasible = [
+        row
+        for row in covered
+        if row["assessed_fpr"] is not None
+        and row["assessed_fpr"] <= CEILING
+        and row["all_item_fpr"] <= CEILING
+    ]
+    passing = [row for row in feasible if all(gates(row).values())]
+    if feasible:
+        return max(passing or feasible, key=lambda row: (row["macro_f1"], row["coverage"])), True
+    return min(
+        covered,
+        key=lambda row: (
+            row["assessed_fpr"] if row["assessed_fpr"] is not None else 1.0,
+            -row["macro_f1"],
+            -row["coverage"],
+        ),
+    ), False
+
+
+def compare_baseline(y, p, margin, predicted, thresholds=None):
+    metrics = outputs(y, p, margin, predicted, thresholds=thresholds)
     return {
         key: metrics[key] for key in ("baseline_same_items_f1", "baseline_forced_macro_f1", "delta")
     }
@@ -124,6 +166,7 @@ def main():
     parser.add_argument("resnet_weights", type=Path, help="Official ResNet-18 ImageNet weights")
     parser.add_argument("output", type=Path)
     parser.add_argument("--device", choices=("cpu", "mps", "cuda"), default="cpu")
+    parser.add_argument("--candidate", choices=("prompts", "embedding-head"), default="prompts")
     args = parser.parse_args()
 
     for name, expected in CLIP_FILES.items():
@@ -155,17 +198,22 @@ def main():
     }
     train = load_images(splits["train"], args.cache)
     y_train = class_labels(splits["train"])
-    # Keep both encoders fixed. Only the one-score calibration and baseline heads are fitted.
-    calibrator = fit(clip_scores(train, clip, processor, device), y_train)
+    # Only the logistic heads are fitted. Both encoders stay fixed.
+    clip_features = clip_embeddings if args.candidate == "embedding-head" else clip_scores
+    clip_head = fit(clip_features(train, clip, processor, device), y_train)
     resnet_head = fit(resnet_features(train, resnet, transform, device), y_train)
     colour_head = fit(colour_features(train), y_train)
 
     val = load_images(splits["validate"], args.cache)
     y_val = class_labels(splits["validate"])
-    p_val = calibrator.predict_proba(clip_scores(val, clip, processor, device))[:, 1]
+    p_val = clip_head.predict_proba(clip_features(val, clip, processor, device))[:, 1]
     b_val = resnet_head.predict(resnet_features(val, resnet, transform, device))
-    validation, validation_feasible = choose_margin(y_val, p_val, b_val)
-    margin = validation["margin"]
+    if args.candidate == "embedding-head":
+        validation, validation_feasible = choose_thresholds(y_val, p_val, b_val)
+    else:
+        validation, validation_feasible = choose_margin(y_val, p_val, b_val)
+    margin = validation.get("margin")
+    thresholds = validation.get("thresholds")
 
     test_rows = splits["test"]
     test_images = load_images(test_rows, args.cache)
@@ -177,20 +225,21 @@ def main():
     metrics, predictions = {}, []
     # JPEG-60 is a paired stress condition on the same held-out source images.
     for name, images in (("test", test_images), ("jpeg60", [jpeg60(im) for im in test_images])):
-        p = calibrator.predict_proba(clip_scores(images, clip, processor, device))[:, 1]
+        p = clip_head.predict_proba(clip_features(images, clip, processor, device))[:, 1]
         resnet_predictions = resnet_head.predict(resnet_features(images, resnet, transform, device))
         colour = colour_head.predict(colour_features(images))
         expected = [frozen_colour[name, row["sha256"]] for row in test_rows]
         if not np.array_equal(colour, expected):
             raise ValueError(f"The {name} colour baseline differs from the recorded pilot.")
         exif = np.array([int(not image.getexif()) for image in images])
-        result = outputs(y, p, margin, resnet_predictions)
+        result = outputs(y, p, margin, resnet_predictions, thresholds=thresholds)
         result["gates"] = gates(result)
-        result["colour_baseline"] = compare_baseline(y, p, margin, colour)
-        result["exif_presence_baseline"] = compare_baseline(y, p, margin, exif)
+        result["colour_baseline"] = compare_baseline(y, p, margin, colour, thresholds)
+        result["exif_presence_baseline"] = compare_baseline(y, p, margin, exif, thresholds)
         metrics[name] = result
-        for row, score, base, colour_label, exif_label in zip(
-            test_rows, p, resnet_predictions, colour, exif, strict=True
+        assessed, positive = decision_masks(p, margin, thresholds)
+        for row, score, base, colour_label, exif_label, known, flag in zip(
+            test_rows, p, resnet_predictions, colour, exif, assessed, positive, strict=True
         ):
             predictions.append(
                 {
@@ -202,7 +251,7 @@ def main():
                     "baseline": int(base),
                     "colour_baseline": int(colour_label),
                     "exif_presence_baseline": int(exif_label),
-                    "outcome": int(score >= 0.5) if abs(score - 0.5) >= margin else "abstain",
+                    "outcome": int(flag) if known else "abstain",
                 }
             )
 
@@ -236,6 +285,15 @@ def main():
         },
         "metrics": metrics,
     }
+    if args.candidate == "embedding-head":
+        del summary["prompts_in_label_order"]
+        summary.update(
+            candidate=args.candidate,
+            calibration="L2 logistic head on normalized CLIP embeddings, fitted on train.",
+            thresholds=thresholds,
+            threshold_grid_step=THRESHOLD_STEP / 100,
+            held_out_status="Repeat evaluation on the original PoC test sample.",
+        )
     args.output.mkdir(parents=True, exist_ok=True)
     metrics_path = args.output / "metrics.json"
     metrics_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

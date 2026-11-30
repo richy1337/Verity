@@ -66,3 +66,38 @@ The text runner supports `--device mps` on Apple hardware with Metal access, whi
 - **CLIP, paired JPEG-60** assessed 55/64 (85.9%). Macro-F1 was 0.593, assessed FPR was 55.2% (16/29), and all-item FPR was 50.0% (16/32). The gain over ResNet-18 was +0.094. Both image conditions missed F1 and FPR gates. JPEG-60 also missed the gain gate. Against the original colour baseline, the gains were +0.0855 clean and −0.0611 JPEG-60. The image validation could not meet the coverage and FPR gates together. [Image metrics](pretrained_image/metrics.json)
 
 An independent replay checked every held-out ID, baseline decision, gate, and metric against the saved evidence. All 3,212 text answers and both variants of the 64 test images scored successfully.
+
+## Follow-up model improvements
+
+The text follow-up fits one logistic regression on two numbers per answer, the frozen RoBERTa logit and the word TF–IDF model’s score. It fits those two coefficients on the original calibration split and chooses the abstention margin on validation.
+
+The image follow-up fits one logistic regression on frozen CLIP image features using the 96 training images. Separate low and high thresholds allow the model to demand stronger evidence before flagging an image. The threshold pair is selected on the 32 validation images. [CLIP linear-probe example](https://github.com/openai/CLIP#linear-probe-evaluation)
+
+Reuse the same corpus, image cache, and model files from the pretrained comparison.
+
+```sh
+python run_pretrained_text.py "$work/hc3.jsonl" "$work/roberta" \
+  "$work/improved-text" --combine-word-score
+python run_pretrained_image.py "$work/tiny-images" "$work/clip" \
+  "$work/resnet18-f37072fd.pth" "$work/improved-image" --candidate embedding-head
+```
+
+The follow-ups use the original benchmarks again. We chose the approaches after seeing the first candidates’ results, fitted scores and selected thresholds on development data, and then scored the historical test sets with the frozen settings. These are exploratory comparisons. Confirmatory acceptance requires fresh held-out data and the planned subgroup checks.
+
+### Text score blend results
+
+Validation selected a 0.48 abstention margin. Compared with RoBERTa alone, the blend assessed more answers with fewer false flags on both historical splits.
+
+- **HC3 same-source** assessed 610/834 (73.1%, up from 70.7%). Macro-F1 rose from 0.974 to 0.998 and assessed FPR fell from 1.15% to 0% (0/278).
+- **Held-out medicine** assessed 1,919/2,378 (80.7%, up from 70.8%). Macro-F1 rose from 0.984 to 0.999 and assessed FPR fell from 0.24% to 0.13% (1/787).
+
+On both splits, the blend’s assessments agreed with the word baseline on every assessed row. The gain over that baseline is therefore 0.000 and misses +0.10. Full-population macro-F1 improved from 0.806 to 0.842 and from 0.816 to 0.885. [Text follow-up metrics](improved_text/metrics.json)
+
+### Image embedding head results
+
+Validation chose 0.50 as the low cutoff and 0.95 as the high cutoff. The runner assesses scores below or at the low cutoff as authentic and scores at or above the high cutoff as generated. Scores between them abstain.
+
+- **Clean** assessed 48/64 (75.0%). Macro-F1 rose from 0.692 to 0.829. The assessed FPR fell from 44.4% to 23.8% (5/21), and the all-item FPR fell from 37.5% to 15.6% (5/32). Both remain above 10%.
+- **Paired JPEG-60** assessed 53/64 (82.8%). Macro-F1 rose from 0.593 to 0.886. Assessed FPR fell from 55.2% to 3.8% (1/26), and all-item FPR fell from 50.0% to 3.1% (1/32). The gain over ResNet-18 was +0.304, so all numeric gates passed on these reused pairs. The 32 authentic originals are below the V&V minimum of 50 for a representative slice.
+
+Both variants also improved macro-F1 when measured on the common set of rows assessed by both candidates. [Image follow-up metrics](improved_image/metrics.json)

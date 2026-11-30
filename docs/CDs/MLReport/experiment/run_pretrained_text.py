@@ -15,6 +15,7 @@ import transformers
 from scipy.special import expit
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, f1_score
+from sklearn.preprocessing import StandardScaler
 from transformers import RobertaForSequenceClassification, RobertaTokenizerFast
 
 MODEL = "openai-community/roberta-base-openai-detector"
@@ -126,6 +127,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--device", choices=("cpu", "mps", "cuda"), default="cpu")
     parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument(
+        "--combine-word-score",
+        action="store_true",
+        help="Fit a two-score calibration using RoBERTa and the word TF-IDF margin",
+    )
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("--batch-size must be positive")
@@ -162,6 +168,7 @@ def main():
     if detector.config.id2label != {0: "Fake", 1: "Real"}:
         raise RuntimeError("Unexpected RoBERTa label order.")
     calibrator = LogisticRegression(C=pilot.L2_C, solver="lbfgs", random_state=pilot.SEED)
+    scaler = StandardScaler() if args.combine_word_score else None
     truncated, seconds, metrics, predictions = {}, {}, {}, []
     for name in SPLITS[1:]:
         part = splits[name]
@@ -169,31 +176,61 @@ def main():
         start = time.perf_counter()
         logits, truncated[name] = score(part, tokenizer, detector, args.device, args.batch_size)
         seconds[name] = time.perf_counter() - start
+        strings = [item.text for item in part]
+        features = logits.reshape(-1, 1)
+        word_logits = None
+        if scaler is not None:
+            word_logits = baseline.decision_function(strings)
+            features = np.column_stack((logits, word_logits))
+            # Learn the score scaling on the same fold as the calibration.
+            if name == "calibrate":
+                scaler.fit(features)
+            features = scaler.transform(features)
         if name == "calibrate":
-            calibrator.fit(logits.reshape(-1, 1), pilot.label_array(part))
+            calibrator.fit(features, pilot.label_array(part))
             continue
-        probabilities = calibrator.predict_proba(logits.reshape(-1, 1))[:, 1]
-        base = baseline.predict([item.text for item in part])
+        probabilities = calibrator.predict_proba(features)[:, 1]
+        base = baseline.predict(strings)
         if name == "validate":
             validation, feasible = pilot.choose_margin(pilot.label_array(part), probabilities, base)
             margin = validation["margin"]
             continue
 
         metrics[name] = metrics_for_split(part, logits, probabilities, base, majority, margin)
-        for item, logit, probability, baseline_label in zip(
-            part, logits, probabilities, base, strict=True
+        if scaler is not None:
+            metrics[name]["roberta_uncalibrated_brier"] = metrics[name].pop("uncalibrated_brier")
+        for index, (item, logit, probability, baseline_label) in enumerate(
+            zip(part, logits, probabilities, base, strict=True)
         ):
             outcome = int(probability >= 0.5) if abs(probability - 0.5) >= margin else "abstain"
-            predictions.append(
-                {
-                    **identity(item),
-                    "length": len(item.text),
-                    "raw_logit": float(logit),
-                    "probability": float(probability),
-                    "baseline": int(baseline_label),
-                    "outcome": outcome,
-                }
-            )
+            row = {
+                **identity(item),
+                "length": len(item.text),
+                "raw_logit": float(logit),
+                "probability": float(probability),
+                "baseline": int(baseline_label),
+                "outcome": outcome,
+            }
+            if word_logits is not None:
+                row["word_logit"] = float(word_logits[index])
+            predictions.append(row)
+
+    calibration = {
+        "method": "sigmoid on calibrate split",
+        "C": pilot.L2_C,
+        "coefficient": float(calibrator.coef_[0, 0]),
+        "intercept": float(calibrator.intercept_[0]),
+    }
+    if scaler is not None:
+        calibration = {
+            "method": "logistic regression on standardized scores, fit on calibrate split",
+            "C": pilot.L2_C,
+            "feature_names": ["raw_logit", "word_logit"],
+            "means": scaler.mean_.tolist(),
+            "scales": scaler.scale_.tolist(),
+            "coefficients": calibrator.coef_[0].tolist(),
+            "intercept": float(calibrator.intercept_[0]),
+        }
 
     summary = {
         "dataset": pilot.SOURCE,
@@ -210,12 +247,7 @@ def main():
             "max_tokens": MAX_TOKENS,
         },
         "truncated_counts": truncated,
-        "calibration": {
-            "method": "sigmoid on calibrate split",
-            "C": pilot.L2_C,
-            "coefficient": float(calibrator.coef_[0, 0]),
-            "intercept": float(calibrator.intercept_[0]),
-        },
+        "calibration": calibration,
         "margin": margin,
         "validation_feasible": feasible,
         "validation": validation,
@@ -234,6 +266,8 @@ def main():
             "model_score_seconds": seconds,
         },
     }
+    if args.combine_word_score:
+        summary["evaluation_note"] = "Previously inspected HC3 holdouts reused for comparison."
     args.output.mkdir(parents=True, exist_ok=True)
     metrics_path = args.output / "metrics.json"
     metrics_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
