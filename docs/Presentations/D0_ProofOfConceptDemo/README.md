@@ -4,7 +4,7 @@
 
 ## Set up and check the demo laptop
 
-From the repository root, install the locked Python 3.12 environment before the session:
+Install uv before the session. From the repository root, install the locked Python 3.12 environment. [uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/)
 
 ```sh
 uv sync --locked --managed-python
@@ -29,7 +29,7 @@ Expect `{"status":"ok"}`. Increase the terminal font size before rehearsing. The
    uv run --locked python -m poc.walkthrough image "$samples/blue-marble.jpg"
    ```
 
-2. **1:40–3:00 · Raymond · Pilot results.** Run the benchmark command below. It recomputes held-out metrics from saved predictions. The Fall report's experiment scripts can rerun the original training and inference with the documented datasets and pinned dependencies. Both candidates used CPU baselines. The planned pretrained comparisons still need evaluation.
+2. **1:40–3:00 · Raymond · Pilot results.** Run the benchmark command below. It recomputes held-out metrics from saved predictions. The Fall report's experiment scripts can rerun the original training and inference with the documented datasets and pinned dependencies. A November 30 CPU rerun reproduced the saved predictions, split manifests, and non-runtime metrics for both pilots with the pinned packages. The planned pretrained comparisons still need evaluation.
 
    ```sh
    uv run --locked verity-bench
