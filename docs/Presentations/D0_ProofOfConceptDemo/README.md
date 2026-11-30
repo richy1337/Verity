@@ -19,9 +19,11 @@ curl --fail --silent --show-error http://127.0.0.1:8000/healthz
 
 Expect `{"status":"ok"}`. Increase the terminal font size before rehearsing. These commands use the project checkout and local dependencies after setup. Keep the exact commit and a second tested laptop handy if the demo device changes.
 
-## Five-minute live demo
+## Live rehearsal
 
-1. **0:00–1:40 · Calvin · Risk and user workflow.** “Our biggest risk is falsely flagging authentic writing or photography. Verity shows where each signal comes from and abstains when it has insufficient evidence.” Run the two live checks below. Point out the observed signals, the `inconclusive` status, and the next verification step. The JPEG reports the absence of EXIF camera metadata. The runtime currently covers EXIF observations. C2PA credential verification is future work.
+The timed demonstration runs about 3 minutes 39 seconds after setup. Keep the detailed benchmark results and CI links handy for questions.
+
+1. **0:00–1:01 · Calvin · Risk and user workflow.** “Our biggest risk is falsely flagging authentic writing or photography. Verity shows where each signal comes from and abstains when it has insufficient evidence.” Run the two live checks below. Point out the observed signals, the `inconclusive` status, and the next verification step. The JPEG reports the absence of EXIF camera metadata. The runtime currently covers EXIF observations. C2PA credential verification is future work.
 
    ```sh
    samples=docs/Presentations/D0_ProofOfConceptDemo/samples
@@ -29,7 +31,7 @@ Expect `{"status":"ok"}`. Increase the terminal font size before rehearsing. The
    uv run --locked python -m poc.walkthrough image "$samples/blue-marble.jpg"
    ```
 
-2. **1:40–3:00 · Raymond · Pilot results.** Run the benchmark command below. It recomputes held-out metrics from saved predictions. The Fall report's experiment scripts can rerun the original training and inference with the documented datasets and pinned dependencies. A November 30 CPU rerun reproduced the saved predictions, split manifests, and non-runtime metrics for both pilots with the pinned packages. The planned pretrained comparisons still need evaluation.
+2. **1:01–2:00 · Raymond · Pilot results.** Run the benchmark command below. It recomputes held-out metrics from saved predictions. The Fall report's experiment scripts can rerun the original training and inference with the documented datasets and pinned dependencies. A November 30 CPU rerun reproduced the saved predictions, split manifests, and non-runtime metrics for both pilots with the pinned packages. The planned pretrained comparisons still need evaluation.
 
    ```sh
    uv run --locked verity-bench
@@ -37,14 +39,14 @@ Expect `{"status":"ok"}`. Increase the terminal font size before rehearsing. The
 
    The Development Plan requires assessed macro-F1 of at least 0.80, coverage of at least 70%, both false-positive rates of at most 10%, and a gain of at least 0.10 over the baseline on the same assessed items. The same-source text pilot reached 0.991 macro-F1 at 80.9% coverage, but gained only 0.007. The Wikipedia slice falsely flagged 5 of 27 assessed human answers (18.5%). Held-out medicine assessed 67.4% of human answers and 99.6% of ChatGPT answers. The Wikipedia slice is a source audit. ESL and formal prose still need their own labelled slices. The image pilot assessed 43 of 64 items, had 0.581 macro-F1 versus 0.650 for the colour baseline, and falsely flagged 11 of 23 assessed authentic images (47.8%). The JPEG-60 run reused the same 64 inputs. These labels measure synthetic origin in the pilot datasets. Editing, authenticity, and cross-generator reliability require additional evaluation.
 
-3. **3:00–4:10 · Jaden · Rejection and timeout.** The first command should exit with status 1 and display `HTTP 422, text_too_short`. The second runs the real API timeout path with a test-induced stall, checks that the result is `failed`, and confirms that the worker exited before the API returned. The test uses a shortened deadline so it fits the demo.
+3. **2:00–2:48 · Jaden · Rejection and timeout.** The first command should exit with status 1 and display `HTTP 422, text_too_short`. The second runs the real API timeout path with a test-induced stall, checks that the result is `failed`, and confirms that the worker exited before the API returned. The test uses a shortened deadline so it fits the demo.
 
    ```sh
    uv run --locked python -m poc.walkthrough text "$samples/short-text.txt"
    uv run --locked pytest test/integration/test_api.py::test_timeout_stops_worker_before_returning_failed
    ```
 
-4. **4:10–5:00 · Richard · Verification and decision.** Show the passing checks and explain the decision: keep directional output disabled while the planned detectors, baselines, and subgroup audits are still unverified. Bring evidence to the TA before changing the Rev 0 scope or acceptance requirements. In Rev 0, connect the Chromium workflow and complete the lifecycle, provenance, and reproducibility checks. Be ready to show the GitHub Actions runs and explain how a PR gets tested.
+4. **2:48–3:39 · Richard · Verification and decision.** Run `uv run --locked pytest`, show the local test results, and explain the decision: keep directional output disabled while the planned detectors, baselines, and subgroup audits are still unverified. Bring evidence to the TA before changing the Rev 0 scope or acceptance requirements. In Rev 0, connect the Chromium workflow and complete the lifecycle, provenance, and reproducibility checks. Be ready to show the GitHub Actions runs and explain how a PR gets tested.
 
 The [Development Plan](../../DevelopmentPlan/DevelopmentPlan.tex) defines the risk, acceptance gates, and detector comparisons. The [Fall report](../../../pdfs/CDs/MLReport/main.pdf) and [experiment instructions](../../CDs/MLReport/experiment/README.md) explain what was measured. The [PoC Productivity Report](../../../pdfs/projMngmnt/POC_Productivity_Rep.pdf) described the offline walkthrough before the local API merged. The live API now demonstrates descriptive signals and abstention. The full browser integration and validated classification remain outside this demo.
 
