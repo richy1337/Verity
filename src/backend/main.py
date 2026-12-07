@@ -199,13 +199,16 @@ def _text_signals(text: str) -> list[Signal]:
     """
     loc = f"chars 0-{len(text)}"
     words = re.findall(r"\w+", text.casefold())
-    lengths = [len(re.findall(r"\w+", s)) for s in re.split(r"[.!?]+", text) if s.strip()]
+    if not words:
+        return []
+    lengths = [len(re.findall(r"\w+", sentence)) for sentence in re.split(r"[.!?]+", text)]
+    lengths = [length for length in lengths if length > 0]
     signals = [
         Signal(
             signal_id="text.vocabulary_diversity",
             source="observed_signal",
             locator=loc,
-            summary=f"{len(set(words)) / max(len(words), 1):.2f} of words are distinct.",
+            summary=f"{len(set(words)) / len(words):.2f} of words are distinct.",
         )
     ]
     # Burstiness needs at least two sentences to compare.
