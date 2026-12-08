@@ -1,4 +1,8 @@
-"""Recompute Verity's held-out pilot metrics from saved predictions."""
+"""M10 offline evaluation audit: recompute held-out pilot metrics from saved predictions.
+
+Uses only the Python standard library so metric verification stays independent of the
+scikit-learn training scripts and needs no ML runtime dependencies (NFR1, NFR7, H10).
+"""
 
 import argparse
 import gzip
@@ -49,7 +53,11 @@ class Metrics(TypedDict):
 
 
 def macro_f1(confusion: Counter[tuple[int, int]]) -> float | None:
-    """Average the two class F1 scores, with zero for an absent class."""
+    """Average the two class F1 scores, with zero for an absent class.
+
+    Why: 2 * TP / (actual + predicted) is algebraically equal to 2PR / (P + R) without
+    intermediate precision/recall divide-by-zero edge cases. Returns None if all abstained.
+    """
     if not confusion:
         return None
     scores = []
@@ -62,7 +70,12 @@ def macro_f1(confusion: Counter[tuple[int, int]]) -> float | None:
 
 
 def measure(rows: Sequence[Prediction]) -> Metrics:
-    """Use identical assessed rows for the candidate and baseline."""
+    """Compute coverage, selective macro-F1, same-item baseline delta, and both FPRs.
+
+    Why: grading the baseline on the exact same assessed subset prevents selective-F1
+    gaming (NFR1), and reporting both assessed and all-eligible FPR exposes false flags
+    hidden behind high abstention (H1).
+    """
     if not rows:
         raise ValueError("No predictions for a recorded group.")
     assessed = [row for row in rows if row["outcome"] != "abstain"]
@@ -93,6 +106,11 @@ def measure(rows: Sequence[Prediction]) -> Metrics:
 
 
 def verify(name: str, rows: Sequence[Prediction], recorded: dict[str, object]) -> Metrics:
+    """Recompute metrics for one slice and assert they match saved metrics.json values.
+
+    Why: abs_tol=1e-12 matches VnV METRIC_EXPORT_TOLERANCE, tolerating float rounding
+    between NumPy/scikit-learn and pure Python while catching any real drift (NFR7, H10).
+    """
     measured = measure(rows)
     for field, actual in measured.items():
         saved = recorded[field]
@@ -106,10 +124,16 @@ def verify(name: str, rows: Sequence[Prediction], recorded: dict[str, object]) -
 
 
 def number(value: float | None, precision: str) -> str:
+    """Format a metric value with the given precision, or 'undefined' when absent."""
     return "undefined" if value is None else format(value, precision)
 
 
 def report(name: str, metrics: Metrics) -> str:
+    """Format one slice's metrics and check all four SRS Table 6 numerical gates.
+
+    Why: gates are imported from backend.constants so acceptance criteria cannot drift
+    from NFR1 (F1 >= 0.80, delta >= +0.10, coverage >= 70%, both FPRs <= 10%).
+    """
     f1, delta = metrics["macro_f1"], metrics["delta"]
     assessed_fpr, all_fpr = metrics["assessed_fpr"], metrics["all_item_fpr"]
     gates = (
@@ -142,6 +166,11 @@ def report(name: str, metrics: Metrics) -> str:
 
 
 def audit(experiment: Path) -> str:
+    """Replay saved text and image pilot predictions and return a verified audit report.
+
+    Why: independently checks every split, text slice, and paired clean/JPEG-60 image
+    set against the committed metrics.json artifacts before any detector can be promoted.
+    """
     text_dir, image_dir = experiment / "text", experiment / "image"
     with gzip.open(text_dir / "predictions.json.gz", "rt", encoding="utf-8") as file:
         text_rows: list[TextPrediction] = json.load(file)
@@ -179,6 +208,7 @@ def audit(experiment: Path) -> str:
 
     clean = [row for row in image_rows if row["variant"] == "test"]
     jpeg = [row for row in image_rows if row["variant"] == "jpeg60"]
+    # Verify exact item-for-item pairing so clean vs. JPEG-60 comparisons stay apples-to-apples.
     if Counter((row["sha256"], row["label"]) for row in clean) != Counter(
         (row["sha256"], row["label"]) for row in jpeg
     ):
@@ -200,6 +230,7 @@ def audit(experiment: Path) -> str:
 
 
 def main() -> int:
+    """CLI entry point (``verity-bench``): run the audit and return 0 on pass, 1 on error."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--experiment-dir", type=Path, default=DEFAULT_EXPERIMENT)
     args = parser.parse_args()
