@@ -209,7 +209,8 @@ def main():
         print("Invalid JSON in the example file or service response.", file=sys.stderr)
     except ValueError as error:
         print(error, file=sys.stderr)
-    # Catch TimeoutError and HTTPException before OSError, since both subclass or overlap it.
+    # TimeoutError subclasses OSError, and http.client.RemoteDisconnected subclasses both
+    # OSError and HTTPException, so catch both before OSError.
     except TimeoutError:
         print("The local analysis service timed out.", file=sys.stderr)
     except HTTPException:

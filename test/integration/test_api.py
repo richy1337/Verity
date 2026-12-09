@@ -95,7 +95,6 @@ def test_timeout_stops_worker_before_returning_failed(monkeypatch):
 
     Why: verifies FR6 and SR8 cleanup bounds so hung analysis never outlives the deadline.
     """
-    """A stalled check releases its worker before the API reports a terminal result."""
     start_process = main.create_subprocess_exec
     workers = []
 
