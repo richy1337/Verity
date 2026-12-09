@@ -1,3 +1,5 @@
+"""M10 offline evaluation tests: metric formulas, stale-value detection, and pilot replay."""
+
 from pathlib import Path
 
 import pytest
@@ -6,6 +8,10 @@ from benchmark.cli import DEFAULT_EXPERIMENT, Prediction, audit, measure, verify
 
 
 def test_matching_baseline_rows_and_fpr_denominators() -> None:
+    """Verify same-item baseline delta, both FPR denominators, and stale-metric rejection.
+
+    Why: guards against selective-F1 baseline mismatch and silent metrics.json drift (NFR1, H10).
+    """
     rows: list[Prediction] = [
         {"label": 0, "baseline": 0, "outcome": 1, "probability": 0.9},
         {"label": 1, "baseline": 1, "outcome": 1, "probability": 0.9},
@@ -27,6 +33,10 @@ def test_matching_baseline_rows_and_fpr_denominators() -> None:
 
 
 def test_committed_pilot_artifacts_reproduce() -> None:
+    """Replaying committed Fall pilot predictions reproduces every aggregate and slice metric.
+
+    Why: locks NFR7 reproducibility on every CI run without requiring ML packages.
+    """
     root = Path(__file__).resolve().parents[2]
     report = audit(root / DEFAULT_EXPERIMENT)
     assert "HC3 Wikipedia source slice" in report

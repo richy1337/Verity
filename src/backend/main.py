@@ -126,9 +126,17 @@ async def analyze(req: AnalyzeRequest):
 
 
 async def _check_in_worker(req: AnalyzeRequest) -> list[Signal] | Rejection:
-    """Run one check in a process that can be stopped at the response deadline."""
+    """Run one check in an isolated child process that can be killed at the deadline.
+
+    Why: Python threads cannot be force-killed on timeout, so a stalled decode or model
+    could outlive MAX_RESPONSE_TIME and hold user bytes in server memory (FR6, FR9, SR8).
+    A short-lived subprocess guarantees hard termination and OS-level memory reclamation.
+    TODO(Rev 0): enforce immediate HTTP 503 burst refusal at MAX_CONCURRENT_REQS and
+    support warm recyclable workers once validated ML weights are loaded.
+    """
     async with asyncio.timeout(MAX_RESPONSE_TIME), _WORKER_SLOTS:
-        # The payload travels over a private pipe, separate from the command line and logs.
+        # Serialize with ASCII escapes over a private pipe (not CLI args or temp files)
+        # so lone UTF-16 surrogates reach validate_text intact and nothing touches disk.
         request = json.dumps(req.model_dump(mode="json")).encode("ascii")
         worker = await create_subprocess_exec(
             sys.executable,
