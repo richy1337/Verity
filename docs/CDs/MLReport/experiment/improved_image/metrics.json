@@ -1,0 +1,153 @@
+{
+  "dataset": "TheKernel01/Tiny-GenImage",
+  "manifest_sha256": "fc1c382e47dfa0c76a72f287f8b63f7c53ef672bf496a727eb2bcf5c66b1e22b",
+  "model": "openai/clip-vit-base-patch32",
+  "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "weights_sha256": "a63082132ba4f97a80bea76823f544493bffa8082296d62d71581a4feff1576f",
+  "calibration": "L2 logistic head on normalized CLIP embeddings, fitted on train.",
+  "primary_baseline": "Frozen ResNet-18 ImageNet-1K V1 with train-only L2 logistic head.",
+  "baseline_weights": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+  "baseline_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "colour_baseline": "Original Fall pilot baseline, verified against saved decisions.",
+  "exif_presence_baseline": "Offline comparison that flags every image without EXIF.",
+  "split_counts": {
+    "train": 96,
+    "validate": 32,
+    "test": 64
+  },
+  "seed": 23,
+  "device": "cpu",
+  "margin": null,
+  "validation": {
+    "n": 32,
+    "coverage": 0.9375,
+    "assessed": 30,
+    "abstain": 2,
+    "human_assessed": 14,
+    "human_total": 16,
+    "tp": 16,
+    "fp": 1,
+    "tn": 13,
+    "fn": 0,
+    "macro_f1": 0.9663299663299663,
+    "baseline_same_items_f1": 0.569377990430622,
+    "delta": 0.3969519758993443,
+    "all_item_fpr": 0.0625,
+    "assessed_fpr": 0.07142857142857142,
+    "forced_macro_f1": 0.9054187192118226,
+    "full_population_macro_f1": 0.9331243469174504,
+    "baseline_forced_macro_f1": 0.5333333333333333,
+    "brier": 0.09460786615240696,
+    "class_coverage": {
+      "0": 0.875,
+      "1": 1.0
+    },
+    "thresholds": [
+      0.5,
+      0.95
+    ]
+  },
+  "validation_feasible": true,
+  "environment": {
+    "python": "3.12.16",
+    "torch": "2.9.1",
+    "torchvision": "0.24.1",
+    "transformers": "4.57.3",
+    "numpy": "2.3.5",
+    "pillow": "13.0.0",
+    "sklearn": "1.8.0"
+  },
+  "metrics": {
+    "test": {
+      "n": 64,
+      "coverage": 0.75,
+      "assessed": 48,
+      "abstain": 16,
+      "human_assessed": 21,
+      "human_total": 32,
+      "tp": 24,
+      "fp": 5,
+      "tn": 16,
+      "fn": 3,
+      "macro_f1": 0.8285714285714285,
+      "baseline_same_items_f1": 0.547394540942928,
+      "delta": 0.28117688762850046,
+      "all_item_fpr": 0.15625,
+      "assessed_fpr": 0.23809523809523808,
+      "forced_macro_f1": 0.6903488668194551,
+      "full_population_macro_f1": 0.7071681131468981,
+      "baseline_forced_macro_f1": 0.4909862142099682,
+      "brier": 0.21304727302173437,
+      "class_coverage": {
+        "0": 0.65625,
+        "1": 0.84375
+      },
+      "gates": {
+        "macro_f1": true,
+        "coverage": true,
+        "assessed_fpr": false,
+        "all_item_fpr": false,
+        "delta": true
+      },
+      "colour_baseline": {
+        "baseline_same_items_f1": 0.5343915343915344,
+        "baseline_forced_macro_f1": 0.625,
+        "delta": 0.2941798941798941
+      },
+      "exif_presence_baseline": {
+        "baseline_same_items_f1": 0.36,
+        "baseline_forced_macro_f1": 0.3333333333333333,
+        "delta": 0.4685714285714285
+      }
+    },
+    "jpeg60": {
+      "n": 64,
+      "coverage": 0.828125,
+      "assessed": 53,
+      "abstain": 11,
+      "human_assessed": 26,
+      "human_total": 32,
+      "tp": 22,
+      "fp": 1,
+      "tn": 25,
+      "fn": 5,
+      "macro_f1": 0.8864285714285715,
+      "baseline_same_items_f1": 0.5823639774859287,
+      "delta": 0.30406459394264274,
+      "all_item_fpr": 0.03125,
+      "assessed_fpr": 0.038461538461538464,
+      "forced_macro_f1": 0.8123167155425219,
+      "full_population_macro_f1": 0.8032258064516129,
+      "baseline_forced_macro_f1": 0.5333333333333333,
+      "brier": 0.1462907849870399,
+      "class_coverage": {
+        "0": 0.8125,
+        "1": 0.84375
+      },
+      "gates": {
+        "macro_f1": true,
+        "coverage": true,
+        "assessed_fpr": true,
+        "all_item_fpr": true,
+        "delta": true
+      },
+      "colour_baseline": {
+        "baseline_same_items_f1": 0.6225071225071226,
+        "baseline_forced_macro_f1": 0.625,
+        "delta": 0.26392144892144886
+      },
+      "exif_presence_baseline": {
+        "baseline_same_items_f1": 0.3375,
+        "baseline_forced_macro_f1": 0.3333333333333333,
+        "delta": 0.5489285714285714
+      }
+    }
+  },
+  "candidate": "embedding-head",
+  "thresholds": [
+    0.5,
+    0.95
+  ],
+  "threshold_grid_step": 0.05,
+  "held_out_status": "Repeat evaluation on the original PoC test sample."
+}

@@ -1,0 +1,147 @@
+{
+  "dataset": "TheKernel01/Tiny-GenImage",
+  "manifest_sha256": "fc1c382e47dfa0c76a72f287f8b63f7c53ef672bf496a727eb2bcf5c66b1e22b",
+  "model": "openai/clip-vit-base-patch32",
+  "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "weights_sha256": "a63082132ba4f97a80bea76823f544493bffa8082296d62d71581a4feff1576f",
+  "prompts_in_label_order": [
+    "a photograph taken with a camera",
+    "an AI-generated image"
+  ],
+  "calibration": "Standardized two-prompt logit difference and L2 logistic fit on train.",
+  "primary_baseline": "Frozen ResNet-18 ImageNet-1K V1 with train-only L2 logistic head.",
+  "baseline_weights": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+  "baseline_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "colour_baseline": "Original Fall pilot baseline, verified against saved decisions.",
+  "exif_presence_baseline": "Offline comparison that flags every image without EXIF.",
+  "split_counts": {
+    "train": 96,
+    "validate": 32,
+    "test": 64
+  },
+  "seed": 23,
+  "device": "cpu",
+  "margin": 0.07,
+  "validation": {
+    "n": 32,
+    "coverage": 0.75,
+    "assessed": 24,
+    "abstain": 8,
+    "human_assessed": 11,
+    "human_total": 16,
+    "tp": 9,
+    "fp": 4,
+    "tn": 7,
+    "fn": 4,
+    "macro_f1": 0.6643356643356644,
+    "baseline_same_items_f1": 0.4990512333965844,
+    "delta": 0.16528443093907996,
+    "all_item_fpr": 0.25,
+    "assessed_fpr": 0.36363636363636365,
+    "forced_macro_f1": 0.625,
+    "full_population_macro_f1": 0.5696040868454662,
+    "baseline_forced_macro_f1": 0.5333333333333333,
+    "brier": 0.23474526569193638,
+    "class_coverage": {
+      "0": 0.6875,
+      "1": 0.8125
+    },
+    "margin": 0.07
+  },
+  "validation_feasible": false,
+  "environment": {
+    "python": "3.12.16",
+    "torch": "2.9.1",
+    "torchvision": "0.24.1",
+    "transformers": "4.57.3",
+    "numpy": "2.3.5",
+    "pillow": "13.0.0",
+    "sklearn": "1.8.0"
+  },
+  "metrics": {
+    "test": {
+      "n": 64,
+      "coverage": 0.765625,
+      "assessed": 49,
+      "abstain": 15,
+      "human_assessed": 27,
+      "human_total": 32,
+      "tp": 19,
+      "fp": 12,
+      "tn": 15,
+      "fn": 3,
+      "macro_f1": 0.6918238993710691,
+      "baseline_same_items_f1": 0.4292114695340502,
+      "delta": 0.26261242983701893,
+      "all_item_fpr": 0.375,
+      "assessed_fpr": 0.4444444444444444,
+      "forced_macro_f1": 0.6069761729304839,
+      "full_population_macro_f1": 0.6015873015873016,
+      "baseline_forced_macro_f1": 0.4909862142099682,
+      "brier": 0.21361085568600918,
+      "class_coverage": {
+        "0": 0.84375,
+        "1": 0.6875
+      },
+      "gates": {
+        "macro_f1": false,
+        "coverage": true,
+        "assessed_fpr": false,
+        "all_item_fpr": false,
+        "delta": true
+      },
+      "colour_baseline": {
+        "baseline_same_items_f1": 0.6063424947145877,
+        "baseline_forced_macro_f1": 0.625,
+        "delta": 0.08548140465648146
+      },
+      "exif_presence_baseline": {
+        "baseline_same_items_f1": 0.30985915492957744,
+        "baseline_forced_macro_f1": 0.3333333333333333,
+        "delta": 0.3819647444414917
+      }
+    },
+    "jpeg60": {
+      "n": 64,
+      "coverage": 0.859375,
+      "assessed": 55,
+      "abstain": 9,
+      "human_assessed": 29,
+      "human_total": 32,
+      "tp": 20,
+      "fp": 16,
+      "tn": 13,
+      "fn": 6,
+      "macro_f1": 0.5934139784946236,
+      "baseline_same_items_f1": 0.4992997198879552,
+      "delta": 0.09411425860666844,
+      "all_item_fpr": 0.5,
+      "assessed_fpr": 0.5517241379310345,
+      "forced_macro_f1": 0.6190476190476191,
+      "full_population_macro_f1": 0.5490196078431373,
+      "baseline_forced_macro_f1": 0.5333333333333333,
+      "brier": 0.2503602961400828,
+      "class_coverage": {
+        "0": 0.90625,
+        "1": 0.8125
+      },
+      "gates": {
+        "macro_f1": false,
+        "coverage": true,
+        "assessed_fpr": false,
+        "all_item_fpr": false,
+        "delta": false
+      },
+      "colour_baseline": {
+        "baseline_same_items_f1": 0.6545454545454545,
+        "baseline_forced_macro_f1": 0.625,
+        "delta": -0.06113147605083091
+      },
+      "exif_presence_baseline": {
+        "baseline_same_items_f1": 0.32098765432098764,
+        "baseline_forced_macro_f1": 0.3333333333333333,
+        "delta": 0.272426324173636
+      }
+    }
+  }
+}
