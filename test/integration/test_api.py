@@ -47,6 +47,17 @@ def test_valid_check_returns_status_uncertainty_and_signals(modality, payload):
     assert data["signals"] and all(s["source"] == "observed_signal" for s in data["signals"])
 
 
+def test_text_without_words_abstains_without_statistics():
+    """Punctuation-only text that passes length checks still returns inconclusive with no signals.
+
+    Why: vocabulary and burstiness must handle zero word tokens without dividing by zero.
+    """
+    response = post("text", ("-" * 80 + ".") * 2)
+    assert response.status_code == 200
+    assert response.json()["status"] == "inconclusive"
+    assert response.json()["signals"] == []
+
+
 # Each row is (modality, payload, expected rejection code).
 @pytest.mark.parametrize(
     ("modality", "payload", "code"),
@@ -80,7 +91,10 @@ def test_malformed_request_does_not_echo_input():
 
 
 def test_timeout_stops_worker_before_returning_failed(monkeypatch):
-    """A stalled check releases its worker before the API reports a terminal result."""
+    """A stalled check kills its worker subprocess before the API returns ``failed``.
+
+    Why: verifies FR6 and SR8 cleanup bounds so hung analysis never outlives the deadline.
+    """
     start_process = main.create_subprocess_exec
     workers = []
 

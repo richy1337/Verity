@@ -151,7 +151,7 @@ The repository at \href{https://github.com/richy1337/Verity}{github.com/richy133
 
 \section{Proof of Concept Demonstration Plan}
 
-This section defines the primary technical risk evaluated by our Proof of Concept (POC), our proactive pre-POC false-positive mitigations, our quantified baseline target, and the concrete candidate models and datasets for the November 2026 demonstration.
+This section defines the primary technical risk evaluated by our Proof of Concept (POC), our proactive pre-POC false-positive mitigations, our quantified baseline target, and the concrete candidate models and datasets in the original evaluation plan.
 
 \subsection{Primary Implementation Risk and Proactive Mitigations (\href{https://github.com/richy1337/Verity/issues/2}{Peer Issue \#2})}
 
@@ -173,7 +173,7 @@ Can the team build a reproducible analysis pipeline for text and static images t
 
 \subsection{Concrete Candidate Detectors, Benchmarks, and Demonstration Scope (\href{https://github.com/richy1337/Verity/issues/19}{Issue \#19})}
 
-Table~\ref{TblPOCCandidates} specifies the exact candidate detectors, held-out benchmark corpora, naive baselines, and fallback decision rules for the November 2026 POC demonstration.
+Table~\ref{TblPOCCandidates} specifies the exact candidate detectors, held-out benchmark corpora, naive baselines, and fallback decision rules for the POC feasibility question.
 
 \begin{tabularx}{\textwidth}{P{2.2cm} P{3.4cm} P{3.2cm} Y}
 \caption{Concrete POC Detector Candidates, Baselines, Datasets, and Decision Rules} \label{TblPOCCandidates}\\
@@ -191,6 +191,9 @@ Acceptance uses the current SRS thresholds, including the $70\%$ coverage floor.
 Persistent raw-content writes are prohibited at all times in the standard workflow. Application-owned tasks and transient payload references must be stopped/released within $\texttt{MAX\_RETENTION\_TIME}=1.0\text{ s}$ of each terminal decision. This provisional logical-cleanup allowance does not promise forensic memory zeroing or deletion by an external provider; providers with incompatible or undocumented retention terms remain disabled.
 
 During the live POC demonstration (executed on a team laptop running the local FastAPI service and CLI benchmark harness), \textbf{Calvin Salsali} will present the user workflow and uncertainty/evidence output, \textbf{Raymond Tao} will present the benchmark metrics and baseline comparison, and \textbf{Jaden Moore} and \textbf{Richard Han} will demonstrate live failure/abstention cases and reproducibility verification.
+
+\paragraph{December 2 demonstration scope.}
+The live laptop demo uses the local FastAPI service to show descriptive text and EXIF observations, an inconclusive assessment, validation rejection, and a test-induced timeout. The offline CLI recomputes held-out pilot metrics from saved predictions. Those pilots used CPU baselines and exposed inadequate baseline improvement for text and high false-positive rates for the image sample. The pretrained comparisons and representative subgroup audits in Table~\ref{TblPOCCandidates} remain to be run. Directional assessments stay disabled in the live service. Chromium integration and C2PA credential verification are Revision~0 work. The acceptance gates and requirement for a documented decision with the TA still apply.
 
 \section{Engineering Tool Evaluation and Selection}
 
@@ -273,6 +276,7 @@ In accordance with the SFWRENG 4G06 Generative AI policy, this appendix summariz
     \item \textbf{Jaden Moore} and \textbf{Raymond Tao} used \textbf{OpenAI Codex} to refine benchmark eligibility rules (separating $32\times32$ CIFAKE research from product-eligible $\ge 64\times64$ images), incorporate the $70.0\%$ coverage floor into POC decision gates, and synchronize the $1.0\text{ s}$ transient cleanup contract with the companion SRS and Hazard Analysis.
     \item \textbf{Jaden Moore} and \textbf{Richard Han} used \textbf{Gemini 3.1 Pro} to format the milestone schedule (Table~\ref{TblSchedule}) and the 3-step check-in resolution protocol in the Team Charter.
     \item \textbf{Calvin Salsali} used \textbf{Gemini 3.1 Pro} to review cross-document consistency across the Problem Statement, Development Plan, and SRS.
+    \item \textbf{OpenAI Codex} assisted with the November 30 PoC demo update using the committed pilot results, repository requirements, and local service behavior. Team review of this update is pending.
 \end{itemize}
 
 \subsection*{Completed Verification of AI-Generated Content}

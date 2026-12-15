@@ -12,6 +12,10 @@ Verity is a McMaster Software Engineering capstone project focused on helping pe
 
 The first project phase focuses on a limited set of digital content types, initially text and images unless proof-of-concept evidence supports a narrower scope. The system should communicate supporting evidence and uncertainty, and it should be evaluated on held-out labelled examples with false positives reported explicitly.
 
+## Proof of Concept
+
+Run the [live demo and benchmark replay](docs/Presentations/D0_ProofOfConceptDemo/README.md) from a local checkout.
+
 ## Repository Structure
 
 - `docs/` - project documentation and course deliverables

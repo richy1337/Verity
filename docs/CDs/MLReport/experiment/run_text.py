@@ -147,9 +147,16 @@ def model(analyzer, ngrams):
     )
 
 
-def outputs(y, p, margin, baseline):
-    selected = np.abs(p - 0.5) >= margin
-    positive = p >= 0.5
+def decision_masks(p, margin, thresholds=None):
+    if thresholds is None:
+        return np.abs(p - 0.5) >= margin, p >= 0.5
+    lower, upper = thresholds
+    positive = p >= upper
+    return (p <= lower) | positive, positive
+
+
+def outputs(y, p, margin, baseline, *, thresholds=None):
+    selected, positive = decision_masks(p, margin, thresholds)
     negatives = y == 0
     condition = selected & negatives
     tp = int(np.count_nonzero(positive & (y == 1) & selected))
@@ -171,7 +178,7 @@ def outputs(y, p, margin, baseline):
         "delta": macro_f1 - baseline_f1 if macro_f1 is not None else None,
         "all_item_fpr": fp / int(negatives.sum()) if negatives.any() else None,
         "assessed_fpr": fp / int(condition.sum()) if condition.any() else None,
-        "forced_macro_f1": macro(y, positive),
+        "forced_macro_f1": macro(y, p >= 0.5),
         "full_population_macro_f1": macro(y, np.where(selected, positive, -1)),
         "baseline_forced_macro_f1": macro(y, baseline),
         "brier": float(brier_score_loss(y, p)),

@@ -117,6 +117,13 @@ In accordance with TA feedback (\href{https://github.com/richy1337/Verity/issues
     \item \textbf{Privacy-First Ephemeral Content Handling:} Verity respects user confidentiality by accessing only user-selected webpage items, requiring explicit prior consent before any external provider transfer, and releasing application-owned transient copies within the SRS cleanup bound after every terminal outcome, without persisting raw content.
 \end{enumerate}
 
+\clearpage
+\section{Proof of Concept Risk and Demo}
+
+The primary risk is falsely flagging authentic material, especially formal or non-native English writing and re-compressed photographs. In the Fall pilot, the text candidate gained only $0.007$ macro-$F_1$ over the word baseline on the same assessed items. It flagged 5 of 27 assessed human answers in the Wikipedia source slice. The small image pilot missed all of the Development Plan's acceptance gates. These results motivate explicit abstention and further subgroup testing.
+
+The December 2 demo uses the local FastAPI service and a terminal client to show observed text and image signals, abstention, input rejection, and a tested timeout. An offline command recomputes the Fall pilot results from saved held-out predictions. The demo also uses labelled examples to explain what a completed directional assessment could display. Chromium integration, C2PA credential verification, and the planned pretrained detector comparisons remain Revision 0 work. Any change to the acceptance criteria or retained modality scope requires a documented decision with the TA.
+
 \section{Stretch Goals}
 
 The following capabilities would add value beyond the core Revision 0 baseline if schedule slack permits:
@@ -149,10 +156,11 @@ In accordance with the SFWRENG 4G06 Generative AI policy, this appendix summariz
     \item \textbf{Calvin Salsali} and \textbf{Raymond Tao} used \textbf{Gemini 3.1 Pro} to restructure Section~1.1 (\emph{Problem $\to$ What It Causes $\to$ What Verity Addresses}), format Stakeholder Table~\ref{TblStakeholders}, and align Goals \texttt{G1}--\texttt{G6} with the companion SRS.
     \item \textbf{Jaden Moore} used \textbf{OpenAI Codex} to refine the ephemeral privacy phrasing in Goal \texttt{G6} ($1.0\text{ s}$ bounded transient logical cleanup with zero persistent storage) to align with the companion SRS and Hazard Analysis.
     \item \textbf{Jaden Moore} and \textbf{Richard Han} used \textbf{Gemini 3.1 Pro} to verify \LaTeX{} cross-references and synchronize the Revision History and reflection structure.
+    \item \textbf{OpenAI Codex} assisted with the November 30 PoC demo update using the committed pilot results, repository requirements, and local service behavior. Team review of this update is pending.
 \end{itemize}
 
 \subsection*{Completed Verification of AI-Generated Content}
-All AI-assisted edits were manually verified by the four members of Team 23 prior to repository commit:
+Earlier AI-assisted edits were manually verified by the four members of Team 23 prior to repository commit:
 \begin{enumerate}[leftmargin=*]
     \item \textbf{Scope and Goal Alignment Audit (Verified by Calvin Salsali \& Raymond Tao):} Manually checked that Goals \texttt{G1}--\texttt{G6} contain high-level product selling points while all quantitative fit criteria are traced to \texttt{docs/SRS/SRS.tex}, and confirmed that opinion and satire are explicitly excluded (\href{https://github.com/richy1337/Verity/issues/15}{Peer Issue \#15}).
     \item \textbf{Stakeholder, Fairness, and Citation Audit (Verified by Jaden Moore \& Richard Han):} Verified all stakeholder groups, user personas, ESL false-positive bias claims, and PDF build output across \texttt{pdfs/ProblemStatementAndGoals/ProblemStatement.pdf}.

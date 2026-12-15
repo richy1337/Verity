@@ -29,7 +29,7 @@ verity-bench = "benchmark.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["backend*", "benchmark*"]
+include = ["backend*", "benchmark*", "poc*"]
 
 [tool.setuptools.package-data]
 backend = ["py.typed"]
