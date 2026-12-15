@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verity — Content Assessment</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="header">
+        <div class="brand-row">
+          <h1 class="brand-title">Verity</h1>
+          <div
+            id="health-badge"
+            class="health-badge health-checking"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="health-dot" aria-hidden="true"></span>
+            <span id="health-text">Checking local service…</span>
+          </div>
+        </div>
+        <button
+          id="health-retry-btn"
+          type="button"
+          class="btn btn-secondary btn-sm"
+        >
+          Refresh status
+        </button>
+      </header>
+
+      <main class="main-content">
+        <section
+          class="card"
+          aria-labelledby="selection-heading"
+          id="consent-section"
+        >
+          <h2 id="selection-heading" class="section-title">
+            Selection &amp; Consent
+          </h2>
+          <p id="selection-placeholder" class="muted-copy">
+            Right-click selected webpage text or a static image and choose
+            <strong>Inspect with Verity</strong> to stage an item here.
+          </p>
+
+          <fieldset class="consent-fieldset">
+            <legend class="sr-only">Optional transfer scope</legend>
+
+            <label class="checkbox-row" for="opt-hostname">
+              <input
+                id="opt-hostname"
+                type="checkbox"
+                name="include_page_hostname"
+              />
+              <span>
+                <strong>Include website hostname only</strong> (optional, for
+                scam/fraud risk checks — never full URLs, queries, or cookies).
+              </span>
+            </label>
+
+            <label class="checkbox-row" for="opt-synthid">
+              <input
+                id="opt-synthid"
+                type="checkbox"
+                name="consent_external_synthid"
+              />
+              <span>
+                <strong>Allow external SynthID image check</strong> (optional,
+                off by default — transmits image bytes to a third-party provider
+                and cannot be recalled once sent).
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="action-row">
+            <button
+              id="analyze-btn"
+              type="button"
+              class="btn btn-primary"
+              disabled
+            >
+              Analyze selection
+            </button>
+            <button
+              id="cancel-btn"
+              type="button"
+              class="btn btn-danger"
+              disabled
+            >
+              Cancel check
+            </button>
+          </div>
+        </section>
+
+        <section
+          class="card"
+          aria-labelledby="result-heading"
+          id="result-card-mount"
+        >
+          <div class="card-header-row">
+            <h2 id="result-heading" class="section-title">Result Card</h2>
+            <span
+              id="card-status-pill"
+              class="status-pill status-idle"
+              role="status"
+              aria-live="polite"
+            >
+              Idle
+            </span>
+          </div>
+          <p id="result-summary" class="result-summary">
+            No active check yet. Select content on a webpage to inspect
+            source-grounded signals and uncertainty.
+          </p>
+          <p id="result-uncertainty" class="muted-copy"></p>
+        </section>
+
+        <aside
+          class="disclosure-banner"
+          aria-label="Assessment limitations and image provenance disclosure"
+        >
+          <h2 class="disclosure-title">Important Limitations</h2>
+          <p id="limit-no-guarantee" class="disclosure-text"></p>
+          <p id="image-provenance-disclosure" class="disclosure-text"></p>
+          <p class="disclosure-text">
+            Manual watermark verification:
+            <a
+              id="synthid-manual-link"
+              href="https://synthid.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              >synthid.com</a
+            >
+          </p>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

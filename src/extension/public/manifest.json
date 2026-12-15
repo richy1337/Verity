@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Verity",
+  "version": "0.1.0",
+  "description": "Explainable, uncertainty-aware assessment for user-selected webpage text and images.",
+  "permissions": ["activeTab", "contextMenus", "sidePanel"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Open Verity Side Panel",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/index.html"
+  }
+}
