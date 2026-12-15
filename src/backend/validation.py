@@ -5,6 +5,7 @@ unsupported or broken is rejected up front with a safe, user-readable reason.
 """
 
 import io
+import re
 import warnings
 from dataclasses import dataclass
 
@@ -17,6 +18,11 @@ from backend.constants import (
     MIN_IMAGE_DIM,
     MIN_TEXT_LENGTH,
 )
+
+MAX_HOSTNAME_LENGTH = 253
+MAX_HOSTNAME_LABEL_LENGTH = 63
+_HOSTNAME_LABEL_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+_HOSTNAME_FORBIDDEN_CHARS = frozenset(":/\\?#@%")
 
 
 @dataclass(frozen=True)
@@ -61,6 +67,42 @@ def validate_text(text: str) -> Rejection | None:
         text.encode("utf-8")
     except UnicodeEncodeError:
         return Rejection("invalid_utf8", "Select text that can be encoded as UTF-8.")
+    return None
+
+
+def validate_hostname(hostname: str) -> Rejection | None:
+    """Reject anything other than a bare RFC-1123/IDNA hostname (Fraud Option A).
+
+    Why: Fraud Option A permits only the current page hostname as optional context;
+    full URLs, paths, query strings, fragments, ports, and userinfo credentials can
+    leak sensitive browsing state and must be refused before analysis (FR2, FR9).
+    """
+    invalid = Rejection(
+        "invalid_hostname",
+        "Page hostname must be a bare domain name without a scheme, path, query, or credentials.",
+    )
+    if not hostname or len(hostname) > 1024:
+        return invalid
+    if any(
+        ch.isspace() or ch in _HOSTNAME_FORBIDDEN_CHARS or ord(ch) < 0x20 or ord(ch) == 0x7F
+        for ch in hostname
+    ):
+        return invalid
+    if "://" in hostname:
+        return invalid
+    try:
+        ascii_host = hostname.encode("idna").decode("ascii")
+    except UnicodeError:
+        return invalid
+    if not ascii_host or len(ascii_host) > MAX_HOSTNAME_LENGTH:
+        return invalid
+    labels = ascii_host.split(".")
+    if any(
+        not (1 <= len(label) <= MAX_HOSTNAME_LABEL_LENGTH)
+        or _HOSTNAME_LABEL_RE.fullmatch(label) is None
+        for label in labels
+    ):
+        return invalid
     return None
 
 
