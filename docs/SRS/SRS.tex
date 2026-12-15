@@ -104,7 +104,7 @@
 
 \title{Software Requirements Specification for Verity:\\Explainable, Uncertainty-Aware Digital Content Assessment\\\progname}
 \author{\authname}
-\date{November 21, 2026}
+\date{December 15, 2026}
 
 \begin{document}
 
@@ -144,6 +144,8 @@
 2026-10-28 & Calvin Salsali, Raymond Tao, Jaden Moore, Richard Han & Resolved Team~16 feedback (\href{https://github.com/richy1337/Verity/issues/30}{Issues \#30}--\href{https://github.com/richy1337/Verity/issues/34}{\#34}): pre-admission validation prior to $\mathcal{S}_{\text{status}}$, low-risk definition, UI/setup constants, and external stakeholders.\\
 \addlinespace[3pt]
 2026-11-21 & Calvin Salsali, Raymond Tao, Jaden Moore, Richard Han & Refactored SRS for readability and TA rubric alignment (\href{https://github.com/richy1337/Verity/issues/53}{Issues \#53}--\href{https://github.com/richy1337/Verity/issues/61}{\#61}, \href{https://github.com/richy1337/Verity/issues/65}{\#65}--\href{https://github.com/richy1337/Verity/issues/67}{\#67}): stripped learning-outcome tags and duplicate prose, put requirement statements first, moved internal design choices out of \hyperref[FR10]{FR10}/\hyperref[NFR9]{NFR9}, removed bare time literals beside named constants, unified service/provider/offline boundaries, added false-positive warning (\hyperref[FR3]{FR3}), distinguished task exclusions vs.\ domain gate (\hyperref[FR4]{FR4}/S.9.1), specified end-to-end availability window (\hyperref[NFR8]{NFR8}), grounded benchmark targets in the Fall ML pilot, separated recorded sources vs.\ assumed user needs, clarified verified checks, and rewrote individual reflections.\\
+\addlinespace[3pt]
+2026-12-15 & Calvin Salsali, Raymond Tao, Jaden Moore, Richard Han & Revision~0 scope sync and constant justification (\href{https://github.com/richy1337/Verity/issues/107}{Issues \#107}--\href{https://github.com/richy1337/Verity/issues/108}{\#108}): replaced provisional phrasing in Table~\ref{TblSymbolicConstants} with Nielsen UX, RGBA RAM, and statistical error-budget rationales plus a ceiling-aware secondary baseline criterion; added Option~A Fraud \& Scam Risk Detection (selected text, embedded URLs, optional user-consented page hostname only) preserving \hyperref[FR5]{FR5}/\hyperref[SR2]{SR2}; retired statistical AI-image classification after Fall pilot/PR~\#104 FPR evidence ($23.8\%$--$55.2\% > \MaxFPR{}$) in favour of local \EXIF{}/\CTwoPA{} provenance (\hyperref[FR13]{FR13}) and optional \hyperref[FR8]{FR8}-consented SynthID watermark checks.\\
 \bottomrule
 \end{tabularx}
 }
@@ -321,63 +323,63 @@ Normative requirements use \textbf{``shall''} to specify externally observable b
 \subsection*{Symbolic Constants}
 \label{subsec:symbolic-constants}
 
-All numeric parameters appear only via the symbolic constants defined in Table~\ref{TblSymbolicConstants} so thresholds stay tunable without duplicated literals. Empirical benchmark thresholds marked \emph{provisional} below serve as engineering gates until full Revision~0 validation runs complete; under our failure-to-decision rule, failing any gate blocks classifier deployment claims for that modality and restricts output to descriptive/provenance signals or triggers a TA-approved scope revision.
+All numeric parameters appear only via the symbolic constants defined in Table~\ref{TblSymbolicConstants} so thresholds stay tunable without duplicated literals. Each constant is grounded in perceptual UX limits \cite{Nielsen1993}, decoded memory and CPU budgets, or statistical base-rate and error-budget calculations. Under our failure-to-decision rule, failing any accuracy or false-positive gate blocks directional classifier deployment claims for that modality and restricts output to deterministic provenance/descriptive signals or triggers a TA-approved scope revision---as applied in Revision~0 to retire statistical AI-image classification after Fall pilot and PR~\#104 evaluations recorded $23.8\%$--$55.2\%$ authentic \FPR{} above \MaxFPR{}.
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\textwidth}{P{4.4cm} P{1.7cm} P{1.8cm} Y}
 \caption{Symbolic Constants and Substantive Engineering Rationale} \label{TblSymbolicConstants}\\
 \toprule
-\textbf{Constant Identifier} & \textbf{Value} & \textbf{Unit} & \textbf{Provisional Basis, Harm Link, and Decision Rule}\\
+\textbf{Constant Identifier} & \textbf{Value} & \textbf{Unit} & \textbf{Engineering Rationale, Error Budget, and Decision Rule}\\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Constant Identifier} & \textbf{Value} & \textbf{Unit} & \textbf{Provisional Basis, Harm Link, and Decision Rule}\\
+\textbf{Constant Identifier} & \textbf{Value} & \textbf{Unit} & \textbf{Engineering Rationale, Error Budget, and Decision Rule}\\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-\phantomsection\label{const:MIN_F1_SCORE}\texttt{MIN\_\allowbreak{}F1\_\allowbreak{}SCORE} & $0.80$ & $[0,1]$ & \emph{Provisional target (\hyperref[G3]{G3}, \hyperref[NFR1]{NFR1}, \textbf{H1}/\textbf{H2}):} Ensures balanced sensitivity and precision above $4{:}1$ correct-to-error balance on assessed items so both deception misses (\textbf{H2}) and false flags (\textbf{H1}) remain bounded.\\
+\phantomsection\label{const:MIN_F1_SCORE}\texttt{MIN\_\allowbreak{}F1\_\allowbreak{}SCORE} & $0.80$ & $[0,1]$ & \emph{Balanced error budget (\hyperref[G3]{G3}, \hyperref[NFR1]{NFR1}, \textbf{H1}/\textbf{H2}):} Ensures better than a $4{:}1$ correct-to-error balance across both classes on assessed items. Paired with \MaxFPR{}, under a $10\%$ real-world synthetic base rate and $85\%$ recall, a $10\%$ \FPR{} yields only $\approx 48.6\%$ positive predictive value; enforcing $\text{Macro-}F_1 \ge 0.80$ bounds both missed deceptive items (\textbf{H2}) and wrongful accusations (\textbf{H1}).\\
 \addlinespace
-\phantomsection\label{const:MIN_COVERAGE}\texttt{MIN\_\allowbreak{}COVERAGE} & $70.0\%$ ($0.70$) & Proportion & \emph{Provisional coverage floor (\hyperref[NFR1]{NFR1}, \textbf{H10}):} Prevents achieving $1.0$ precision by abstaining on nearly everything; caps combined abstentions and runtime errors at $30\%$. Disclosed separately with class/subgroup coverage and full-population $F_1$.\\
+\phantomsection\label{const:MIN_COVERAGE}\texttt{MIN\_\allowbreak{}COVERAGE} & $70.0\%$ ($0.70$) & Proportion & \emph{Selective-abstention floor (\hyperref[NFR1]{NFR1}, \textbf{H10}):} Prevents achieving trivial $1.0$ precision by abstaining on nearly all inputs while preserving up to a $30\%$ combined budget for abstentions on ambiguous items and runtime errors. Guarantees directional utility on $\ge 7$ of $10$ eligible benchmark items; reported alongside per-class/subgroup coverage and full-population $F_1$.\\
 \addlinespace
-\phantomsection\label{const:MAX_FPR}\texttt{MAX\_\allowbreak{}FPR} & $10.0\%$ ($0.10$) & Percentage & \emph{Provisional harm ceiling (\textbf{H1}, \hyperref[SR2]{SR2}):} Limits false flags on authentic writing/images to $\le 1$ in $10$ assessed legitimate items; per-subgroup (\ESL{}, compressed photo) \FPR{} > \MaxFPR{} forces a visible limitation banner or modality restriction.\\
+\phantomsection\label{const:MAX_FPR}\texttt{MAX\_\allowbreak{}FPR} & $10.0\%$ ($0.10$) & Percentage & \emph{False-accusation harm ceiling (\textbf{H1}, \hyperref[SR2]{SR2}):} Bounds wrongful flags on authentic writing to $\le 1$ in $10$ assessed and total legitimate items ($\text{FPR}_{\text{assessed}}, \text{FPR}_{\text{all}} \le 0.10$). By Bayes' theorem, at $10\%$ synthetic prevalence and $80\%$ recall, exceeding $10\%$ \FPR{} pushes false flags past $56\%$ of all positive alerts. Because statistical AI-image detectors recorded $23.8\%$--$55.2\%$ clean/recompressed authentic \FPR{} in the Fall pilot and PR~\#104, statistical image classification was retired for Revision~0. Any text subgroup (\ESL{}, formal prose) exceeding \MaxFPR{} requires a visible limitation banner or scope restriction.\\
 \addlinespace
-\phantomsection\label{const:MIN_BASELINE_DELTA}\texttt{MIN\_\allowbreak{}BASELINE\_\allowbreak{}DELTA} & $+0.10$ & Macro-$F_1$ delta & \emph{Provisional complexity justification (\hyperref[NFR1]{NFR1}, \href{https://github.com/richy1337/Verity/issues/13}{Issue \#13}):} Requires candidate detectors to beat a declared naive baseline by $\ge +0.10$ on identical assessed subsets so added compute/latency yields meaningful signal gain. In our Fall ML Report pilot \cite{VerityMLReport2026}, character TF--IDF hit $0.991$ Macro-$F_1$ but beat word TF--IDF by only $+0.007$ (and $-0.069$ in the image pilot), demonstrating why high raw $F_1$ alone cannot justify extra complexity.\\
+\phantomsection\label{const:MIN_BASELINE_DELTA}\texttt{MIN\_\allowbreak{}BASELINE\_\allowbreak{}DELTA} & $+0.10$ & Macro-$F_1$ delta & \emph{Complexity justification with ceiling-aware criterion (\hyperref[NFR1]{NFR1}, \href{https://github.com/richy1337/Verity/issues/13}{Issue \#13}):} Requires candidate detectors to exceed a frozen naive baseline by $\ge +0.10$ Macro-$F_1$ on identical assessed subset $A$ so added compute/latency yields substantive gain. \emph{Ceiling-aware secondary criterion:} whenever the frozen baseline already exceeds $0.90$ Macro-$F_1$ (where $+0.10$ is mathematically unreachable), the gate is satisfied by achieving $\ge 30\%$ relative Macro-$F_1$ error reduction, $(F_1^{\text{assessed}} - F_{1,b}^A)/(1 - F_{1,b}^A) \ge 0.30$, alongside passing \MinFOneScore{}, \MinCoverage{}, and \MaxFPR{}. Motivated by our Fall HC3 pilot \cite{VerityMLReport2026}, where the word \TFIDF{} baseline hit a $0.984$ ceiling (leaving $0.016$ headroom) while character \TFIDF{} reached $0.991$ ($45.4\%$ relative error reduction).\\
 \addlinespace
-\phantomsection\label{const:MIN_UNDERSTANDING_RATE}\texttt{MIN\_\allowbreak{}UNDERSTANDING\_\allowbreak{}RATE} & $80.0\%$ ($0.80$) & Percentage & \emph{Usability comprehension floor (\hyperref[G4]{G4}, \textbf{H5}):} Uncoached comprehension of status, uncertainty, false-positive warning, and primary evidence across scenarios.\\
+\phantomsection\label{const:MIN_UNDERSTANDING_RATE}\texttt{MIN\_\allowbreak{}UNDERSTANDING\_\allowbreak{}RATE} & $80.0\%$ ($0.80$) & Percentage & \emph{Formative usability comprehension floor (\hyperref[G4]{G4}, \textbf{H5}):} Standard $80\%$ task-success benchmark requiring at least $8$ of $10$ uncoached participants to correctly interpret status, uncertainty/false-positive warning, and primary evidence/next step across all card states.\\
 \addlinespace
-\phantomsection\label{const:MIN_USABILITY_PARTICIPANTS}\texttt{MIN\_\allowbreak{}USABILITY\_\allowbreak{}PARTICIPANTS} & $10$ & People & Minimum participant sample for the Winter Usability Evaluation across target user groups (Section~\ref{subsec:user-profiles}).\\
+\phantomsection\label{const:MIN_USABILITY_PARTICIPANTS}\texttt{MIN\_\allowbreak{}USABILITY\_\allowbreak{}PARTICIPANTS} & $10$ & People & \emph{Multi-persona study sample (\hyperref[NFR2]{NFR2}):} Doubles Nielsen's 5-user usability threshold ($2\times$ margin) to span all three personas (Everyday Reader, Student Editor, Moderator; Section~\ref{subsec:user-profiles}) with $\ge 3$ non-software-engineering users and explicit $\pm 10\%$ per-participant sensitivity reporting.\\
 \addlinespace
-\phantomsection\label{const:MAX_RESPONSE_TIME}\texttt{MAX\_\allowbreak{}RESPONSE\_\allowbreak{}TIME} & $10.0$ & \texttt{s} & End-to-end single-check processing deadline before transitioning to \texttt{failed} (\hyperref[FR6]{FR6}, \hyperref[SR4]{SR4}).\\
+\phantomsection\label{const:MAX_RESPONSE_TIME}\texttt{MAX\_\allowbreak{}RESPONSE\_\allowbreak{}TIME} & $10.0$ & \texttt{s} & \emph{Nielsen attention-limit deadline (\hyperref[FR6]{FR6}, \hyperref[SR4]{SR4}, \textbf{H6}):} Matches Jakob Nielsen's $10\text{ s}$ upper perceptual attention limit \cite{Nielsen1993}, beyond which users abandon focus on the active browsing task; also bounds CPU inference over $\le 4$ chunked transformer windows plus provenance parsing before forcing pending checks to \texttt{failed}.\\
 \addlinespace
-\phantomsection\label{const:LATENCY_PERCENTILE}\texttt{LATENCY\_\allowbreak{}PERCENTILE} & $90.0\%$ ($0.90$) & Percentage & Share of valid requests completing within \MaxResponseTime{} under warm reference load (\hyperref[NFR3]{NFR3}).\\
+\phantomsection\label{const:LATENCY_PERCENTILE}\texttt{LATENCY\_\allowbreak{}PERCENTILE} & $90.0\%$ ($0.90$) & Percentage & \emph{Tail-latency SLA target (\hyperref[NFR3]{NFR3}):} Requires $\text{p90} \le \MaxResponseTime{}$ across $100$ warm single-item requests on the 4-vCPU/8-GB reference host, ensuring $9$ of $10$ checks remain inside Nielsen's attention limit while absorbing minor OS scheduling jitter (p50/p90/p95/p99 and cold starts logged separately).\\
 \addlinespace
-\phantomsection\label{const:MIN_TEXT_LENGTH}\texttt{MIN\_\allowbreak{}TEXT\_\allowbreak{}LENGTH} & $150$ & \texttt{chars} & Rejects snippets under $\sim 25$--$30$ words where statistical detectors suffer extreme false-positive variance (\hyperref[FR2]{FR2}, \textbf{H2}).\\
+\phantomsection\label{const:MIN_TEXT_LENGTH}\texttt{MIN\_\allowbreak{}TEXT\_\allowbreak{}LENGTH} & $150$ & \texttt{chars} & \emph{Statistical variance floor (\hyperref[FR2]{FR2}, \textbf{H2}):} Approximately $25$--$30$ English words; rejects short headlines and fragments where statistical text detectors exhibit severe variance and \FPR{} spikes (confirmed by low $22.0\%$--$42.7\%$ coverage on $150$--$299$-char slices in PR~\#104 \cite{VerityMLReport2026}).\\
 \addlinespace
-\phantomsection\label{const:MAX_TEXT_LENGTH}\texttt{MAX\_\allowbreak{}TEXT\_\allowbreak{}LENGTH} & $10{,}000$ & \texttt{chars} & Caps per-request tokenization/inference RAM within standard consumer memory (\hyperref[SR6]{SR6}, \textbf{H7}).\\
+\phantomsection\label{const:MAX_TEXT_LENGTH}\texttt{MAX\_\allowbreak{}TEXT\_\allowbreak{}LENGTH} & $10{,}000$ & \texttt{chars} & \emph{Transformer chunking and RAM cap (\hyperref[SR6]{SR6}, \textbf{H7}):} Approximately $2{,}000$--$2{,}500$ subword tokens ($\sim 4$--$5$ chars/token), bounding inference to $\le 4$ chunked $512$-token transformer windows within the $10.0\text{ s}$ CPU budget and capping per-worker tokenization/activation RAM.\\
 \addlinespace
-\phantomsection\label{const:MAX_IMAGE_SIZE}\texttt{MAX\_\allowbreak{}IMAGE\_\allowbreak{}SIZE} & $10.0$ & \texttt{MB} & Prevents decompression bombs and memory exhaustion during image parsing (\hyperref[FR2]{FR2}, \textbf{H7}).\\
+\phantomsection\label{const:MAX_IMAGE_SIZE}\texttt{MAX\_\allowbreak{}IMAGE\_\allowbreak{}SIZE} & $10.0$ & \texttt{MB} & \emph{Pre-decode compressed byte cap (\hyperref[FR2]{FR2}, \hyperref[SR6]{SR6}, \textbf{H7}):} Decimal $10^7\text{ B}$ ingress limit checked before image decoding; accommodates high-resolution web photography while preventing bandwidth/RAM exhaustion and pairing with \MaxImageDim{} to cap decoded RGBA memory at $67.1\text{ MB}$/worker.\\
 \addlinespace
-\phantomsection\label{const:MIN_IMAGE_DIM}\texttt{MIN\_\allowbreak{}IMAGE\_\allowbreak{}DIM} & $64 \times 64$ & \texttt{px} & Rejects icons/tracking pixels lacking spatial frequency signal prior to inference (\hyperref[FR2]{FR2}, \textbf{H2}).\\
+\phantomsection\label{const:MIN_IMAGE_DIM}\texttt{MIN\_\allowbreak{}IMAGE\_\allowbreak{}DIM} & $64 \times 64$ & \texttt{px} & \emph{Minimum spatial resolution floor (\hyperref[FR2]{FR2}, \textbf{H2}):} Inclusive per axis ($4{,}096$ pixels); filters out favicons, UI sprites, avatars, $1\times 1$ tracking pixels, and $32\times 32$ thumbnail corpora (\texttt{CIFAKE}) that lack meaningful visual or provenance inspection value.\\
 \addlinespace
-\phantomsection\label{const:MAX_IMAGE_DIM}\texttt{MAX\_\allowbreak{}IMAGE\_\allowbreak{}DIM} & $4096 \times 4096$ & \texttt{px} & Upper pixel dimension bound against pixel-flood DoS (\hyperref[SR6]{SR6}, \textbf{H7}).\\
+\phantomsection\label{const:MAX_IMAGE_DIM}\texttt{MAX\_\allowbreak{}IMAGE\_\allowbreak{}DIM} & $4096 \times 4096$ & \texttt{px} & \emph{Decoded RGBA RAM ceiling (\hyperref[SR6]{SR6}, \textbf{H7}):} Enforced via header inspection prior to pixel decoding to block decompression bombs; a $4096 \times 4096$ 32-bit RGBA bitmap allocates $4096 \times 4096 \times 4\text{ B} = 67.1\text{ MB}$ per worker, capping $10$ concurrent workers (\MaxConcurrentReqs{}) at $\approx 671\text{ MB}$ decoded image RAM within an $8\text{ GB}$ reference host.\\
 \addlinespace
-\phantomsection\label{const:MAX_INSTALL_TIME}\texttt{MAX\_\allowbreak{}INSTALL\_\allowbreak{}TIME} & $5.0$ & \texttt{min} & Target maximum end-user extension installation and first-check time (\hyperref[NFR6]{NFR6}, \hyperref[NFR.E.2]{NFR.E.2}).\\
+\phantomsection\label{const:MAX_INSTALL_TIME}\texttt{MAX\_\allowbreak{}INSTALL\_\allowbreak{}TIME} & $5.0$ & \texttt{min} & \emph{Non-technical onboarding budget (\hyperref[NFR6]{NFR6}, \hyperref[NFR.E.2]{NFR.E.2}):} Caps download, extension loading, and first on-page check to $\le 5\text{ min}$ without CLI steps so everyday web readers (Maya Lin persona) complete setup without abandonment.\\
 \addlinespace
-\phantomsection\label{const:MAX_RETENTION_TIME}\texttt{MAX\_\allowbreak{}RETENTION\_\allowbreak{}TIME} & $1.0$ & \texttt{s} & Provisional deadline to stop request work and release application-owned transient payload references after terminal state; zero persistent raw writes at any time (logical cleanup, not heap zeroing; \hyperref[FR9]{FR9}, \hyperref[SR8]{SR8}).\\
+\phantomsection\label{const:MAX_RETENTION_TIME}\texttt{MAX\_\allowbreak{}RETENTION\_\allowbreak{}TIME} & $1.0$ & \texttt{s} & \emph{Ephemeral reference-release bound (\hyperref[FR9]{FR9}, \hyperref[SR8]{SR8}, \textbf{H4}):} Aligned with Nielsen's $1.0\text{ s}$ flow threshold \cite{Nielsen1993}; halts request-owned tasks and releases application-owned transient payload references within $1.0\text{ s}$ of every terminal state so transient RAM never accumulates across checks, with $0\text{ B}$ persistent raw writes at all times (logical cleanup, not forensic heap zeroing or remote provider erasure).\\
 \addlinespace
-\phantomsection\label{const:MIN_SERVICE_UPTIME}\texttt{MIN\_\allowbreak{}SERVICE\_\allowbreak{}UPTIME} & $99.0\%$ & Percentage & Operational end-to-end availability target over declared evaluation windows (\hyperref[NFR8]{NFR8}).\\
+\phantomsection\label{const:MIN_SERVICE_UPTIME}\texttt{MIN\_\allowbreak{}SERVICE\_\allowbreak{}UPTIME} & $99.0\%$ & Percentage & \emph{Operational availability floor (\hyperref[NFR8]{NFR8}):} Requires $\ge 99\%$ valid end-to-end + \texttt{/healthz} probe completion across declared $60\text{ min}$ active evaluation windows (appropriate for a single-host capstone service without multi-region failover, while disallowing silent crashes or 5xx drift).\\
 \addlinespace
-\phantomsection\label{const:MAX_CONCURRENT_REQS}\texttt{MAX\_\allowbreak{}CONCURRENT\_\allowbreak{}REQS} & $10$ & Requests & Minimum admitted concurrency maintaining strict isolation and load-burst admission bounds (\hyperref[FR10]{FR10}, \textbf{H7}--\textbf{H9}).\\
+\phantomsection\label{const:MAX_CONCURRENT_REQS}\texttt{MAX\_\allowbreak{}CONCURRENT\_\allowbreak{}REQS} & $10$ & Requests & \emph{Bounded concurrency and RAM headroom (\hyperref[FR10]{FR10}, \hyperref[NFR8]{NFR8}, \textbf{H7}--\textbf{H9}):} Supports multi-tab triage (Priya Patel persona) and concurrent demo traffic while bounding worst-case decoded image buffers ($\approx 10 \times 67.1\text{ MB} \approx 671\text{ MB}$) and CPU contention on a 4-vCPU / 8-GB reference host; bursts above cap are refused cleanly pre-admission.\\
 \addlinespace
-\phantomsection\label{const:MAX_REPRO_DELTA}\texttt{MAX\_\allowbreak{}REPRO\_\allowbreak{}DELTA} & $0.005$ & Macro-$F_1$ delta & Maximum allowable cross-member evaluation replication discrepancy (\hyperref[NFR7]{NFR7}, \textbf{H10}).\\
+\phantomsection\label{const:MAX_REPRO_DELTA}\texttt{MAX\_\allowbreak{}REPRO\_\allowbreak{}DELTA} & $0.005$ & Macro-$F_1$ delta & \emph{Cross-host replication tolerance (\hyperref[NFR7]{NFR7}, \textbf{H10}):} Half-percentage-point bound absorbing minor BLAS/PyTorch floating-point reduction differences across macOS/Linux x86-64/ARM64 hosts while exposing non-deterministic seeds, split drift, or configuration mismatches.\\
 \addlinespace
-\phantomsection\label{const:MAX_UI_RENDER_LATENCY}\texttt{MAX\_\allowbreak{}UI\_\allowbreak{}RENDER\_\allowbreak{}LATENCY} & $500$ & \texttt{ms} & Maximum extension UI latency to show synchronous validation rejections (\hyperref[FR2]{FR2}) or received terminal status updates (\hyperref[FR6]{FR6}).\\
+\phantomsection\label{const:MAX_UI_RENDER_LATENCY}\texttt{MAX\_\allowbreak{}UI\_\allowbreak{}RENDER\_\allowbreak{}LATENCY} & $500$ & \texttt{ms} & \emph{Nielsen thought-flow bound (\hyperref[FR2]{FR2}, \hyperref[FR6]{FR6}):} Well inside Jakob Nielsen's $1.0\text{ s}$ uninterrupted thought-flow limit \cite{Nielsen1993} (leaving $500\text{ ms}$ headroom for extension IPC and DOM paint) when rendering synchronous pre-admission rejections or received terminal status banners.\\
 \addlinespace
-\phantomsection\label{const:MAX_CANCEL_UI_LATENCY}\texttt{MAX\_\allowbreak{}CANCEL\_\allowbreak{}UI\_\allowbreak{}LATENCY} & $200$ & \texttt{ms} & Perceptual response bound for extension UI to transition to \texttt{cancelled} after clicking cancel (\hyperref[FR11]{FR11}).\\
+\phantomsection\label{const:MAX_CANCEL_UI_LATENCY}\texttt{MAX\_\allowbreak{}CANCEL\_\allowbreak{}UI\_\allowbreak{}LATENCY} & $200$ & \texttt{ms} & \emph{Nielsen direct-manipulation bound (\hyperref[FR11]{FR11}):} Matches Jakob Nielsen's $0.1$--$0.2\text{ s}$ direct-manipulation threshold \cite{Nielsen1993} so clicking \texttt{Cancel} transitions the card to \texttt{cancelled} perceptually instantaneously while asynchronous backend termination completes.\\
 \addlinespace
-\phantomsection\label{const:MAX_DEV_SETUP_TIME}\texttt{MAX\_\allowbreak{}DEV\_\allowbreak{}SETUP\_\allowbreak{}TIME} & $15.0$ & \texttt{min} & Maximum clean-machine bootstrap time for local analysis/benchmark setup (\hyperref[NFR6]{NFR6}).\\
+\phantomsection\label{const:MAX_DEV_SETUP_TIME}\texttt{MAX\_\allowbreak{}DEV\_\allowbreak{}SETUP\_\allowbreak{}TIME} & $15.0$ & \texttt{min} & \emph{Clean-machine bootstrap budget (\hyperref[NFR6]{NFR6}):} Practical single-script setup ceiling covering Python/Node environment sync, test fixture generation, and health-probe verification during TA grading or peer onboarding.\\
 \end{tabularx}
 }
 
@@ -400,7 +402,7 @@ This section defines the product problem context, differentiable value, high-lev
 
 Web users routinely confront suspicious text, product reviews, and images created or altered using generative Artificial Intelligence (\AI{}) and Large Language Model (\LLM{}) systems. Existing ``real vs.\ fake'' checkers create two symmetric harms: accepting synthetic scams causes deception loss, while trusting uncalibrated percentage scores leads to unfair accusations against human writers—especially non-native English (\ESL{}) authors—and genuine photos missing metadata.
 
-\textbf{Verity} provides an on-demand desktop browser extension and analysis pipeline that inspects only user-selected webpage text or static images. Rather than issuing binary truth verdicts, Verity presents source-grounded evidence, warns plainly that false flags can occur, enters \TermInconclusive{} when signals conflict or fall out-of-domain, recommends verification steps, and processes submissions ephemerally with zero default persistence.
+\textbf{Verity} provides an on-demand desktop browser extension and analysis pipeline that inspects only user-selected webpage text (for \AI{}-generation and fraud/scam risk indicators, with embedded URLs and an optional user-consented current page hostname only) or static images (for local \EXIF{}/\CTwoPA{} provenance plus an optional \hyperref[FR8]{FR8}-consented external SynthID watermark check). Rather than issuing binary truth or fraud verdicts, Verity presents source-grounded evidence, warns plainly that false flags can occur, enters \TermInconclusive{} when signals conflict or fall out-of-domain, recommends verification steps, and processes submissions ephemerally with zero default persistence.
 
 \subsection{Current Situation and Differentiable Value}\label{subsec:current-situation}
 
@@ -438,8 +440,10 @@ Figure~\ref{fig:workflow-activity} captures the end-to-end control flow across V
 
 Verity strictly enforces the following scope boundaries:
 \begin{itemize}[leftmargin=*, itemsep=2pt]
-    \item \textbf{Task Scope vs.\ Truth/Opinion Exclusions (\href{https://github.com/richy1337/Verity/issues/15}{Issue \#15}, \href{https://github.com/richy1337/Verity/issues/58}{\#58}):} Verity evaluates statistical generation, manipulation, and provenance signals on a \hyperlink{gls-bounded-task}{Bounded Detection Task}. Two rules stay distinct: \emph{(a)~Task exclusion:} Verity never evaluates objective factual truth, author intent, or credibility of subjective opinion, satire, or creative fiction; \emph{(b)~Generation-domain gate:} an explicit applicability check in \hyperref[FR4]{FR4} verifies that submitted text lies within supported expository/informational domains, abstaining as \texttt{inconclusive} on opinion, satire, poetry, or out-of-domain genres.
-    \item \textbf{Benchmark-Backed Claims Only:} Synthetic-origin corpora (\texttt{GenImage}/\texttt{HC3}/\texttt{RAID}; \texttt{CIFAKE} excluded from product gates due to $32\times32$ inputs) do not validate arbitrary splicing/retouching unless separately benchmarked (\hyperref[FR12]{FR12}, \hyperref[NFR1]{NFR1}). Missing a modality's Proof of Concept (\POC{}) gate restricts Revision~0 output to descriptive/metadata signals or drops that modality with \TA{} approval.
+    \item \textbf{Task Scope vs.\ Truth/Opinion Exclusions (\href{https://github.com/richy1337/Verity/issues/15}{Issue \#15}, \href{https://github.com/richy1337/Verity/issues/58}{\#58}):} Verity evaluates statistical \AI{}-generation, fraud/scam risk, and provenance signals on a \hyperlink{gls-bounded-task}{Bounded Detection Task}. Two rules stay distinct: \emph{(a)~Task exclusion:} Verity never evaluates objective factual truth, author intent, or credibility of subjective opinion, satire, or creative fiction, and never proves fraud (\hyperref[FR5]{FR5}, \hyperref[SR2]{SR2}); \emph{(b)~Generation-domain gate:} an explicit applicability check in \hyperref[FR4]{FR4} verifies that submitted text lies within supported expository/informational domains, abstaining as \texttt{inconclusive} on opinion, satire, poetry, or out-of-domain genres.
+    \item \textbf{Rev~0 Fraud \& Scam Risk Scope (Option~A, \href{https://github.com/richy1337/Verity/issues/108}{Issue \#108}):} Text assessments may extract non-accusatory fraud and scam risk signals (e.g., coercion/urgency cues, payment or credential solicitation patterns, suspicious embedded URLs) strictly from the selected webpage text, embedded URLs inside that selection, and an optional explicitly user-consented current page hostname only---never full page URLs, query strings, paths, cookies, or unselected DOM content (\hyperref[FR1]{FR1}, \hyperref[SR8]{SR8}).
+    \item \textbf{Rev~0 Image Scope \& Retirement of Statistical AI-Image Classification (\href{https://github.com/richy1337/Verity/issues/108}{Issue \#108}):} Under our failure-to-decision rule (\hyperref[NFR1]{NFR1}, Table~\ref{TblPOCPlan}), statistical pixel-based AI-image classifiers are formally retired for Revision~0 after Fall pilot and PR~\#104 evaluations on \texttt{Tiny-GenImage} recorded $23.8\%$--$55.2\%$ clean and recompressed authentic \FPR{}, exceeding \MaxFPR{} ($10.0\%$). Static image checks in Revision~0 are scoped strictly to local in-memory \CTwoPA{} Content Credentials and \EXIF{} provenance inspection (\hyperref[FR13]{FR13}) plus an optional \hyperref[FR8]{FR8}-consented external SynthID watermark check (Google Vertex AI Verify AI), paired with explicit non-guarantee disclosure (absent SynthID never guarantees camera authenticity) and a manual \texttt{synthid.com} verification link (\hyperref[FR5]{FR5}, \hyperref[SR3]{SR3}).
+    \item \textbf{Benchmark-Backed Claims Only:} Synthetic-origin corpora (\texttt{HC3}/\texttt{RAID}; \texttt{CIFAKE} excluded from product gates due to $32\times32$ inputs) do not validate arbitrary splicing/retouching unless separately benchmarked (\hyperref[FR12]{FR12}, \hyperref[NFR1]{NFR1}). Missing a modality's Proof of Concept (\POC{}) gate restricts Revision~0 output to deterministic provenance/descriptive signals or drops that classifier with \TA{} approval.
     \item \textbf{Excluded Features:} Audio/video stream deepfakes, whole-page background scraping, automated moderation takedowns, user accounts/persistent history, and training foundation models from scratch are all excluded.
 \end{itemize}
 
@@ -533,9 +537,9 @@ Figure~\ref{fig:system-context} and Table~\ref{TblSystemContextIO} define Verity
 \endfoot
 \textbf{Primary User (Chromium)} & Outside Boundary & Scoped selection trigger, optional context, transfer consent (\hyperref[FR8]{FR8}), cancellation (\hyperref[FR11]{FR11}). & Status (\hyperref[FR6]{FR6}), grounded summary/warnings (\hyperref[FR3]{FR3}--\hyperref[FR5]{FR5}, \hyperref[FR7]{FR7}), or pre-admission validation reason (\hyperref[FR2]{FR2}).\\
 \midrule
-\textbf{Host Webpage / DOM} & Outside Boundary & Selected text (\MinTextLength{}--\MaxTextLength{}) or image ($\le \MaxImageSize{}$) + visible attributes on user gesture (\hyperref[FR1]{FR1}). & Read-only DOM read; zero host-page mutation or script execution (\hyperref[SR6]{SR6}).\\
+\textbf{Host Webpage / DOM} & Outside Boundary & Selected text (\MinTextLength{}--\MaxTextLength{}) or image ($\le \MaxImageSize{}$), visible attributes on user gesture, and optional user-consented current page hostname only (never full URL, query strings, or cookies; \hyperref[FR1]{FR1}). & Read-only DOM read; zero host-page mutation or script execution (\hyperref[SR6]{SR6}).\\
 \midrule
-\textbf{Optional External Provider} & Outside Boundary & Sanitized payload over \HTTPS{} only when enabled with retention parity and per-request \hyperref[FR8]{FR8} consent. & Provider scores/references or HTTP error/timeout mapped safely via \hyperref[SR4]{SR4}.\\
+\textbf{Optional External Provider} & Outside Boundary & Sanitized payload over \HTTPS{} only when enabled with retention parity and per-request \hyperref[FR8]{FR8} consent (e.g., optional Vertex AI Verify AI SynthID watermark check for images). & Provider watermark/reference signals or HTTP error/timeout mapped safely via \hyperref[SR4]{SR4}.\\
 \midrule
 \textbf{Offline Evaluation Corpus / CLI} & Dev/CI Only (Offline) & Licensed held-out dataset, label schema, detector config (\hyperref[FR12]{FR12}). & Outcomes, abstentions, errors, \TermMacroFOne{}, \FPR{}, and subgroup slices (\hyperref[NFR1]{NFR1}, \hyperref[NFR7]{NFR7}, \hyperref[NFR10]{NFR10}).\\
 \end{tabularx}
@@ -708,11 +712,11 @@ Table~\ref{TblSubsystemMapping} partitions Verity into four black-box functional
 \endhead
 \bottomrule
 \endfoot
-\textbf{S1: Extension Selection, Consent \& Display} & Selection gesture, optional user note, transfer consent, cancel click. & Modality bounds preview, consent prompt, status card, grounded evidence, warnings, next steps. & \hyperref[FR1]{FR1}, \hyperref[FR3]{FR3}--\hyperref[FR8]{FR8}, \hyperref[FR11]{FR11}, \hyperref[SR1]{SR1}--\hyperref[SR3]{SR3}, \hyperref[SR8]{SR8}.\\
+\textbf{S1: Extension Selection, Consent \& Display} & Selection gesture, optional user note or consented page hostname only, transfer consent, cancel click. & Modality bounds preview, consent prompt, status card, grounded evidence, warnings, next steps (incl.\ manual \texttt{synthid.com} link). & \hyperref[FR1]{FR1}, \hyperref[FR3]{FR3}--\hyperref[FR8]{FR8}, \hyperref[FR11]{FR11}, \hyperref[SR1]{SR1}--\hyperref[SR3]{SR3}, \hyperref[SR8]{SR8}.\\
 \midrule
-\textbf{S2: Validation, Isolation \& Lifecycle} & Raw selection bytes, session/submission binding, terminal state event. & Bounds rejection or isolated admitted request; zero persistence and $\le \MaxRetentionTime{}$ buffer release. & \hyperref[FR2]{FR2}, \hyperref[FR9]{FR9}--\hyperref[FR11]{FR11}, \hyperref[SR6]{SR6}--\hyperref[SR9]{SR9}, \hyperref[NFR4]{NFR4}, \hyperref[NFR8]{NFR8}.\\
+\textbf{S2: Validation, Isolation \& Lifecycle} & Raw selection bytes, optional hostname, session/submission binding, terminal state event. & Bounds rejection or isolated admitted request; zero persistence and $\le \MaxRetentionTime{}$ buffer release. & \hyperref[FR2]{FR2}, \hyperref[FR9]{FR9}--\hyperref[FR11]{FR11}, \hyperref[SR6]{SR6}--\hyperref[SR9]{SR9}, \hyperref[NFR4]{NFR4}, \hyperref[NFR8]{NFR8}.\\
 \midrule
-\textbf{S3: Signal Analysis \& Uncertainty} & Validated text or static image; consented external signals. & Bounded scores, source-tagged evidence, domain/conflict abstention (\texttt{inconclusive}), errors. & \hyperref[FR3]{FR3}--\hyperref[FR7]{FR7}, \hyperref[FR13]{FR13}, \hyperref[SR1]{SR1}--\hyperref[SR5]{SR5}, \hyperref[NFR1]{NFR1}, \hyperref[NFR3]{NFR3}.\\
+\textbf{S3: Signal Analysis \& Uncertainty} & Validated text (+ embedded URLs / optional consented hostname) or static image; consented external SynthID signal. & Text \AI{}-generation \& fraud/scam risk signals, local \EXIF{}/\CTwoPA{} provenance, optional SynthID watermark signal, source-tagged evidence, domain/conflict abstention (\texttt{inconclusive}), errors. & \hyperref[FR3]{FR3}--\hyperref[FR7]{FR7}, \hyperref[FR13]{FR13}, \hyperref[SR1]{SR1}--\hyperref[SR5]{SR5}, \hyperref[NFR1]{NFR1}, \hyperref[NFR3]{NFR3}.\\
 \midrule
 \textbf{S4: Offline Benchmark Evaluation} & Frozen held-out corpus, task labels, detector config. & Prediction/abstention/error log, \TermMacroFOne{}, \FPR{}, coverage, subgroup slices. & \hyperref[FR12]{FR12}, \hyperref[FR14]{FR14}, \hyperref[NFR1]{NFR1}, \hyperref[NFR7]{NFR7}, \hyperref[NFR10]{NFR10}.\\
 \end{tabularx}
@@ -739,8 +743,8 @@ Table~\ref{TblFuncReqs} lists \hyperref[FR1]{FR1}--\hyperref[FR14]{FR14} with ob
 \endfoot
 
 \phantomsection\label{FR1}\textbf{FR1} & Scoped Selection \textbf{[M]} &
-The system shall allow a user to trigger inspection on explicitly selected webpage text or static image content, reading only the selected node and explicit user context within supported bounds (\MinTextLength{}--\MaxTextLength{} text; $\le \MaxImageSize{}$ images), displaying content modality before submission, and notifying users when browser rules restrict page access. &
-Boundary tests across text, image, and \texttt{chrome://} pages confirm selection-only reads and modality display prior to submission. (\hyperref[UC1]{UC1}, \hyperref[SR8]{SR8})\\
+The system shall allow a user to trigger inspection on explicitly selected webpage text or static image content, reading only the selected node and explicit user context (including, for text fraud/scam checks, an optional user-consented current page hostname only---never full page URLs, query strings, paths, or cookies) within supported bounds (\MinTextLength{}--\MaxTextLength{} text; $\le \MaxImageSize{}$ images), displaying content modality before submission, and notifying users when browser rules restrict page access. &
+Boundary tests across text, optional hostname-only capture, image, and \texttt{chrome://} pages confirm selection-only reads and modality display prior to submission. (\hyperref[UC1]{UC1}, \hyperref[SR8]{SR8})\\
 \midrule
 
 \phantomsection\label{FR2}\textbf{FR2} & Pre-Analysis Validation \textbf{[M]} &
@@ -749,7 +753,7 @@ $100\%$ of boundary/malformed/SVG-script fixtures reject pre-admission within \M
 \midrule
 
 \phantomsection\label{FR3}\textbf{FR3} & Evidence \& Flag Warning \textbf{[M]} &
-For every \texttt{completed} check, the system shall return a submission-bound card showing: (a)~a non-accusatory signal summary, (b)~at least one observed input evidence signal, (c)~task/model limitations, and (d)~whenever signals flag synthetic or manipulated content, a plain-language warning stating that authentic human material can still be falsely flagged. &
+For every \texttt{completed} check, the system shall return a submission-bound card showing: (a)~a non-accusatory signal summary covering observed text (\AI{}-generation and Option~A fraud/scam risk) or image (provenance and optional consented watermark) signals, (b)~at least one observed input evidence signal, (c)~task/model limitations, and (d)~whenever signals flag synthetic, manipulated, or elevated fraud/scam risk content, a plain-language warning stating that authentic human material can still be falsely flagged. &
 UI/schema inspection confirms $100\%$ of \texttt{completed} cards contain (a)--(c) and $100\%$ of flagged cards display warning (d). (\hyperref[SR1]{SR1}, \hyperref[SR2]{SR2}, \href{https://github.com/richy1337/Verity/issues/65}{Issue \#65})\\
 \midrule
 
@@ -759,7 +763,7 @@ $100\%$ of borderline, conflicting, and opinion/satire/poetry inputs return \tex
 \midrule
 
 \phantomsection\label{FR5}\textbf{FR5} & Verification Guidance \textbf{[M]} &
-The system shall present at least one actionable verification step (e.g., checking primary sources or reverse-image search) on every assessment and state clearly that no output guarantees factual truth, authenticity, or fraud. &
+The system shall present at least one actionable verification step (e.g., checking primary sources, verifying official domains independently, reverse-image search, or a manual \texttt{synthid.com} check) on every assessment and state clearly that no output guarantees factual truth, authenticity, or fraud. &
 $100\%$ of \texttt{completed} and \texttt{inconclusive} results display non-guarantee notice and modality-matched verification steps. (\hyperref[SR3]{SR3}, \hyperref[NFR2]{NFR2})\\
 \midrule
 
@@ -774,8 +778,8 @@ Adversarial prompt-injection pairs fail $100\%$ of the time to alter status, fab
 \midrule
 
 \phantomsection\label{FR8}\textbf{FR8} & Prior External Consent \textbf{[M]} &
-Prior to sending any selection to an external third-party provider, the system shall disclose the recipient and retention policy (noting delivered bytes cannot be recalled) and obtain explicit user consent; declining transitions to \texttt{cancelled} with zero outbound bytes and releases transient references within \MaxRetentionTime{}. Providers without documented zero-retention parity remain disabled. &
-Packet capture on declined consent records $0\text{ B}$ transmitted externally; incompatible providers blocked. (\hyperref[SR8]{SR8}, \textbf{H4})\\
+Prior to sending any selection to an external third-party provider (such as an optional Google Vertex AI Verify AI SynthID watermark check for images), the system shall disclose the recipient and retention policy (noting delivered bytes cannot be recalled) and obtain explicit user consent; declining transitions to \texttt{cancelled} (or stays local-only) with zero outbound bytes and releases transient references within \MaxRetentionTime{}. Providers without documented zero-retention parity remain disabled. &
+Packet capture on declined consent records $0\text{ B}$ transmitted externally; incompatible providers blocked; manual \texttt{synthid.com} fallback available. (\hyperref[SR8]{SR8}, \textbf{H4})\\
 \midrule
 
 \phantomsection\label{FR9}\textbf{FR9} & Zero Default Retention \textbf{[M]} &
@@ -798,9 +802,9 @@ The offline evaluation harness shall log corpus ID/SHA hash, ground-truth schema
 Artifact audit confirms $100\%$ provenance fields present, zero split leakage across source IDs/duplicates, and exact metric recomputation. (\hyperref[NFR1]{NFR1}, \hyperref[NFR7]{NFR7}, \textbf{H10})\\
 \midrule
 
-\phantomsection\label{FR13}\textbf{FR13} & Provenance Inspection \textbf{[S]} &
-For static images, the system shall inspect file metadata (\EXIF{} and \CTwoPA{} Content Credentials when present) and report metadata status separately as \texttt{present\_\allowbreak{}valid}, \texttt{absent\_\allowbreak{}or\_\allowbreak{}stripped}, or \texttt{inconsistent} alongside visual signals so missing social-media tags are not conflated with forgery. &
-Suite of camera-original, stripped re-saved, and tampered/\CTwoPA{}-mismatched images classifies provenance state with $100\%$ accuracy. (\hyperref[FR3]{FR3}, \textbf{H1})\\
+\phantomsection\label{FR13}\textbf{FR13} & Provenance \& Watermark Inspection \textbf{[S]} &
+For static images (with statistical AI-image classification retired in Revision~0 per Table~\ref{TblPOCPlan}), the system shall inspect local in-memory file metadata (\EXIF{} and \CTwoPA{} Content Credentials when present) and report metadata status separately as \texttt{present\_\allowbreak{}valid}, \texttt{absent\_\allowbreak{}or\_\allowbreak{}stripped}, or \texttt{inconsistent} so missing social-media tags are not conflated with forgery, and may supplement local provenance with an optional \hyperref[FR8]{FR8}-consented external SynthID watermark check accompanied by explicit non-guarantee disclosure and a manual \texttt{synthid.com} verification link. &
+Suite of camera-original, stripped re-saved, and tampered/\CTwoPA{}-mismatched images classifies provenance state with $100\%$ accuracy; SynthID results display non-guarantee notice. (\hyperref[FR3]{FR3}, \hyperref[FR5]{FR5}, \textbf{H1})\\
 \midrule
 
 \phantomsection\label{FR14}\textbf{FR14} & Subgroup Slice Reporting \textbf{[S]} &
@@ -830,8 +834,8 @@ Table~\ref{TblNFRs} defines \hyperref[NFR1]{NFR1}--\hyperref[NFR10]{NFR10} using
 \endfoot
 
 \phantomsection\label{NFR1}\textbf{NFR1} & Accuracy \& \FPR{} \textbf{[M]} &
-For each retained modality, the system shall achieve $\text{Macro-}F_1^{\text{assessed}} \ge \MinFOneScore{}$, overall $\TermCoverage{} \ge \MinCoverage{}$, assessed and full-dataset negative $\FPR{} \le \MaxFPR{}$, and $\ge \MinBaselineDelta{}$ \TermMacroFOne{} gain over the declared baseline computed on the identical assessed item subset $A$, with full-population diagnostics and per-class/subgroup coverage reported separately. Empty required splits or undefined assessed \FPR{} fail; failing a gate blocks directional deployment claims pending scope review (Section~\ref{subsec:symbolic-constants}). &
-Benchmark harness verifies $\text{Coverage} \ge \MinCoverage{}$, $F_1^{\text{assessed}} \ge \MinFOneScore{}$, $F_1^{\text{assessed}} - F_{1,b}^A \ge \MinBaselineDelta{}$, and $\text{FPR}_{\text{assessed}} \le \MaxFPR{}$ on held-out test splits. (\hyperref[FR12]{FR12}, \textbf{H1}, \textbf{H2})\\
+For each retained statistical-classification modality (text in Revision~0; statistical AI-image classification retired per Table~\ref{TblPOCPlan}), the system shall achieve $\text{Macro-}F_1^{\text{assessed}} \ge \MinFOneScore{}$, overall $\TermCoverage{} \ge \MinCoverage{}$, assessed and full-dataset negative $\FPR{} \le \MaxFPR{}$, and $\ge \MinBaselineDelta{}$ \TermMacroFOne{} gain over the declared baseline computed on the identical assessed item subset $A$ (or, under the ceiling-aware secondary criterion in Table~\ref{TblSymbolicConstants}, $\ge 30\%$ relative Macro-$F_1$ error reduction when $F_{1,b}^A > 0.90$), with full-population diagnostics and per-class/subgroup coverage reported separately. Empty required splits or undefined assessed \FPR{} fail; failing a gate blocks directional deployment claims pending scope review (Section~\ref{subsec:symbolic-constants}). &
+Benchmark harness verifies $\text{Coverage} \ge \MinCoverage{}$, $F_1^{\text{assessed}} \ge \MinFOneScore{}$, baseline delta ($\ge \MinBaselineDelta{}$ or $\ge 30\%$ relative error reduction if $F_{1,b}^A > 0.90$), and $\text{FPR}_{\text{assessed}}, \text{FPR}_{\text{all}} \le \MaxFPR{}$ on held-out test splits. (\hyperref[FR12]{FR12}, \textbf{H1}, \textbf{H2})\\
 \midrule
 
 \phantomsection\label{NFR2}\textbf{NFR2} & Comprehension \textbf{[M]} &
@@ -875,7 +879,7 @@ Swapping a baseline detector for an updated candidate passes the full integratio
 \midrule
 
 \phantomsection\label{NFR10}\textbf{NFR10} & Fairness Auditing \textbf{[S]} &
-Evaluations of retained text detectors shall quantify and disclose \FPR{} gaps on \ESL{} and formal prose slices (and recompressed photos for images), surfacing any subgroup above \MaxFPR{} as a UI limitation banner or restricting classifier scope. &
+Evaluations of retained text detectors (and fraud/scam risk indicators) shall quantify and disclose \FPR{} gaps on \ESL{} and formal prose slices, surfacing any subgroup above \MaxFPR{} as a UI limitation banner or restricting classifier scope (archived recompressed-photo slices document the Fall pilot \FPR{} failure that retired statistical AI-image classification in Revision~0). &
 Fall ML Report and \VnV{} Report publish complete subgroup \FPR{} slices; subgroups $> \MaxFPR{}$ trigger an explicit limitation notice in UI tests. (\hyperref[FR14]{FR14}, \textbf{H1})\\
 \end{tabularx}
 }
@@ -960,8 +964,8 @@ Multi-session concurrency and foreign-ID enumeration security tests. (\hyperref[
 Verity exposes four black-box external interfaces:
 \begin{enumerate}[leftmargin=*, itemsep=2pt]
     \item \textbf{Extension User Interface (\GUI{}):} Context-menu trigger and an extension-owned result surface whose controls/results cannot be altered by host-page CSS or DOM manipulation (Shadow DOM styling alone does not substitute for extension isolation). Displays modality/bounds before submission, external consent prompt, lifecycle status badge, non-accusatory summary, false-positive warning when flagged, source-tagged evidence, uncertainty/limitations, and verification guidance.
-    \item \textbf{Extension-to-Service Contract (\JSON{} over \HTTPS{}/Localhost):} Exchanged request carries an unguessable submission binding, session credential, content modality (\texttt{text} or \texttt{image}), sanitized payload, and consent flag; response returns matching submission binding, lifecycle status ($\in \mathcal{S}_{\text{status}}$), source-tagged evidence records, uncertainty level, limitations, and verification steps.
-    \item \textbf{Optional External Provider Client:} Outbound \HTTPS{} client gated by \hyperref[FR8]{FR8} consent, disabled without compatible retention terms, enforcing \MaxResponseTime{} deadlines and mapping HTTP/network faults strictly via \hyperref[SR4]{SR4}.
+    \item \textbf{Extension-to-Service Contract (\JSON{} over \HTTPS{}/Localhost):} Exchanged request carries an unguessable submission binding, session credential, content modality (\texttt{text} or \texttt{image}), sanitized payload, optional user-consented current page hostname only (never full URL, query string, or cookies), and consent flag; response returns matching submission binding, lifecycle status ($\in \mathcal{S}_{\text{status}}$), source-tagged evidence records, uncertainty level, limitations, and verification steps.
+    \item \textbf{Optional External Provider Client:} Outbound \HTTPS{} client gated by \hyperref[FR8]{FR8} consent (supporting optional Google Vertex AI Verify AI SynthID watermark checks for images), disabled without compatible retention terms, enforcing \MaxResponseTime{} deadlines and mapping HTTP/network faults strictly via \hyperref[SR4]{SR4}.
     \item \textbf{Offline Evaluation Interface (\CLI{}):} Command-line runner reading frozen dataset manifests/configs and emitting reproducible \JSON{} evaluation logs (\hyperref[FR12]{FR12}, \hyperref[FR14]{FR14}).
 \end{enumerate}
 
@@ -982,9 +986,9 @@ Table~\ref{TblDomainCoverage} partitions the input space into nine mutually excl
 \endhead
 \bottomrule
 \endfoot
-\textbf{1. Valid Text, Strong Signals} & UTF-8 text, $\MinTextLength{} \le L \le \MaxTextLength{}$, outside abstention margin. & \texttt{completed}; non-accusatory summary, false-positive warning if flagged, grounded signals, limitations, verification step; cleanup $\le \MaxRetentionTime{}$. & \hyperref[FR1]{FR1}, \hyperref[FR3]{FR3}, \hyperref[FR7]{FR7}, \hyperref[FR9]{FR9}, \hyperref[SR1]{SR1}--\hyperref[SR3]{SR3}.\\
+\textbf{1. Valid Text, Strong Signals} & UTF-8 text, $\MinTextLength{} \le L \le \MaxTextLength{}$, optional consented hostname only, outside abstention margin. & \texttt{completed}; non-accusatory \AI{}-generation and/or fraud/scam risk summary, false-positive warning if flagged, grounded signals, limitations, verification step; cleanup $\le \MaxRetentionTime{}$. & \hyperref[FR1]{FR1}, \hyperref[FR3]{FR3}, \hyperref[FR7]{FR7}, \hyperref[FR9]{FR9}, \hyperref[SR1]{SR1}--\hyperref[SR3]{SR3}.\\
 \midrule
-\textbf{2. Valid Image, Strong Signals} & Static PNG/JPEG/WebP, $\le \MaxImageSize{}$, \MinImageDim{}--\MaxImageDim{}, clear signal. & \texttt{completed}; visual evidence + \EXIF{}/\CTwoPA{} metadata status, false-positive warning if flagged, verification step; cleanup $\le \MaxRetentionTime{}$. & \hyperref[FR1]{FR1}, \hyperref[FR3]{FR3}, \hyperref[FR13]{FR13}, \hyperref[SR1]{SR1}--\hyperref[SR3]{SR3}.\\
+\textbf{2. Valid Image, Provenance / Watermark Signal} & Static PNG/JPEG/WebP, $\le \MaxImageSize{}$, \MinImageDim{}--\MaxImageDim{}, verified \EXIF{}/\CTwoPA{} or consented SynthID signal. & \texttt{completed} (or \texttt{inconclusive} if metadata is absent/stripped and no watermark detected); local \EXIF{}/\CTwoPA{} status, optional SynthID result with explicit non-guarantee disclosure, manual \texttt{synthid.com} / reverse-image step; cleanup $\le \MaxRetentionTime{}$. & \hyperref[FR1]{FR1}, \hyperref[FR3]{FR3}, \hyperref[FR8]{FR8}, \hyperref[FR13]{FR13}, \hyperref[SR1]{SR1}--\hyperref[SR3]{SR3}.\\
 \midrule
 \textbf{3. Borderline / Conflicting Signals} & Within size bounds, but margin $<\tau_{\text{abs}}$ or required indicators conflict. & \texttt{inconclusive}; explain ambiguity/conflict, withhold directional summary, show verification step; cleanup $\le \MaxRetentionTime{}$. & \hyperref[FR4]{FR4}, \hyperref[FR5]{FR5}, \hyperref[SR1]{SR1}, \hyperref[SR4]{SR4}, \hyperref[UC2]{UC2}.\\
 \midrule
@@ -1091,7 +1095,7 @@ Let $\mathcal D=\{(x_i,y_i)\}_{i=1}^N$ be the frozen product-eligible manifest o
     \mathrm{FN}_c&=|\{i\in I:y_i=c\land\hat o_i\ne c\}|.
     \end{align*}
     With $0/0\triangleq0$, $F_{1,c}^{\mathrm{all}}=2\mathrm{TP}_c/(2\mathrm{TP}_c+\mathrm{FP}_c+\mathrm{FN}_c)$ and $F_1^{\mathrm{all}}=\tfrac12\sum_{c\in C}F_{1,c}^{\mathrm{all}}$ expose abstention/error penalties over $I$. Selective acceptance $F_1^{\mathrm{assessed}}$ restricts the same counts to $A$ and must satisfy $F_1^{\mathrm{assessed}}\ge\MinFOneScore{}$ alongside overall $\text{Coverage} \ge \MinCoverage{}$.
-    \item \textbf{False Positives and Common-Subset Baseline Delta:} Let $N_0=|\{i\in I:y_i=0\}|$, $A_0=|\{i\in A:y_i=0\}|$, and $\mathrm{FP}=|\{i:y_i=0\land\hat o_i=1\}|$. Require $\mathrm{FPR}_{\mathrm{all}}=\mathrm{FP}/N_0 \le \MaxFPR{}$ and (when $A_0 > 0$) $\mathrm{FPR}_{\mathrm{assessed}}=\mathrm{FP}/A_0\le\MaxFPR{}$ ($A_0=0$ fails). With baseline $b$ frozen pre-test and evaluated on identical assessed set $A$, require $F_1^{\mathrm{assessed}}-F_{1,b}^{A}\ge\MinBaselineDelta{}$; failing this gate triggers scope reduction rather than post-hoc baseline weakening.
+    \item \textbf{False Positives and Common-Subset Baseline Delta:} Let $N_0=|\{i\in I:y_i=0\}|$, $A_0=|\{i\in A:y_i=0\}|$, and $\mathrm{FP}=|\{i:y_i=0\land\hat o_i=1\}|$. Require $\mathrm{FPR}_{\mathrm{all}}=\mathrm{FP}/N_0 \le \MaxFPR{}$ and (when $A_0 > 0$) $\mathrm{FPR}_{\mathrm{assessed}}=\mathrm{FP}/A_0\le\MaxFPR{}$ ($A_0=0$ fails). With baseline $b$ frozen pre-test and evaluated on identical assessed set $A$, require $F_1^{\mathrm{assessed}}-F_{1,b}^{A}\ge\MinBaselineDelta{}$, or under the ceiling-aware secondary criterion (Table~\ref{TblSymbolicConstants}) when $F_{1,b}^{A} > 0.90$, $(F_1^{\mathrm{assessed}}-F_{1,b}^{A})/(1 - F_{1,b}^{A}) \ge 0.30$; failing this gate triggers scope reduction rather than post-hoc baseline weakening.
 \end{enumerate}
 
 \noindent\textbf{Counterexample Check:} Predicting $5$ items per class correctly and abstaining on $990$ yields $F_1^{\mathrm{assessed}} = 1.0$, yet fails on $\text{Coverage} = 0.01 < \MinCoverage{}$ and exposes $F_1^{\mathrm{all}} = 10/505 \approx 0.0198$; replacing abstentions by failures likewise fails.
@@ -1122,17 +1126,17 @@ This section defines team ownership, \POC{} choices, likely/unlikely changes (\h
 
 \subsection{Imposed Technical Choices and POC Plan}\label{subsec:tech-choices}
 
-Table~\ref{TblPOCPlan} connects initial pilot runs in our Fall Machine Learning Model Report \cite{VerityMLReport2026} to full \POC{} neural candidates (\texttt{RoBERTa}/\texttt{DeBERTa} and \texttt{ViT}/\texttt{CLIP}) and explicit failure-to-decision rules under \hyperref[NFR1]{NFR1}.
+Table~\ref{TblPOCPlan} connects initial pilot runs in our Fall Machine Learning Model Report \cite{VerityMLReport2026} and PR~\#104 pretrained evaluations to Revision~0 retained detectors and explicit failure-to-decision rules under \hyperref[NFR1]{NFR1}.
 
 {\small
 \begin{tabularx}{\textwidth}{P{2.2cm} P{3.3cm} P{3.1cm} Y}
-\caption{POC Candidate Detectors, Baselines, Corpora, and Failure Decision Rules} \label{TblPOCPlan}\\
+\caption{POC Candidate Detectors, Baselines, Corpora, and Rev~0 Scope Decision Rules} \label{TblPOCPlan}\\
 \toprule
-\textbf{Modality} & \textbf{Candidate Detector Path} & \textbf{Corpus \& Baseline} & \textbf{Mitigation \& Failure-to-Decision Rule}\\
+\textbf{Modality} & \textbf{Rev~0 Detector / Signal Path} & \textbf{Corpus \& Baseline} & \textbf{Mitigation \& Rev~0 Decision Outcome}\\
 \midrule
-\textbf{Text} & Pretrained \texttt{RoBERTa}/\texttt{DeBERTa} + perplexity/burstiness signals (with CPU \TFIDF{} pilot validating calibration/gates first \cite{VerityMLReport2026}). & Eligible held-out RAID \cite{RaidBenchmark2024}/HC3 + annotated \ESL{}/formal slices.\newline \textbf{Baseline:} \TFIDF{} + LR & Calibrate abstention band $[\tau_{\text{low}},\tau_{\text{high}}]$ on validation fold. Failing any \hyperref[NFR1]{NFR1} gate keeps classifier offline and limits output to descriptive signals pending TA-approved scope update.\\
+\textbf{Text (\AI{} \& Fraud/Scam)} & Pretrained \texttt{RoBERTa}/\texttt{DeBERTa} + perplexity/burstiness signals (CPU \TFIDF{} pilot \cite{VerityMLReport2026}) and Option~A fraud/scam risk indicators on selected text, embedded URLs, and optional consented page hostname only. & Eligible held-out RAID \cite{RaidBenchmark2024}/HC3 + annotated \ESL{}/formal and scam/benign slices.\newline \textbf{Baseline:} \TFIDF{} + LR & Calibrate abstention band $[\tau_{\text{low}},\tau_{\text{high}}]$ on validation fold; apply ceiling-aware baseline rule when $F_{1,b}^A > 0.90$ (Table~\ref{TblSymbolicConstants}). Preserve non-accusatory framing (\hyperref[SR2]{SR2}) and non-guarantee of fraud (\hyperref[FR5]{FR5}).\\
 \midrule
-\textbf{Image} & Pretrained \texttt{ViT}/\texttt{CLIP} + deterministic \EXIF{}/\CTwoPA{} parser (\hyperref[FR13]{FR13}) and compression consistency. & Eligible \texttt{GenImage} ($\ge \MinImageDim{}$; \texttt{CIFAKE} $32\times32$ research-only \cite{CIFAKE2023}) + recompressed photos.\newline \textbf{Baseline:} Shallow \CNN{}/ResNet-18. & Separate absent metadata from visual forgery; failing \hyperref[NFR1]{NFR1} (as in the initial statistical pilot \cite{VerityMLReport2026}) restricts Revision~0 visual UI to provenance metadata + anomaly inspection.\\
+\textbf{Image (Provenance \& Watermark)} & \textbf{Statistical AI-image classification retired in Rev~0.} Scoped to local in-memory \EXIF{}/\CTwoPA{} provenance (\hyperref[FR13]{FR13}) + optional \hyperref[FR8]{FR8}-consented external SynthID watermark check (Vertex AI Verify AI). & Archived \texttt{Tiny-GenImage} / \texttt{GenImage} ($\ge \MinImageDim{}$; \texttt{CIFAKE} $32\times32$ research-only \cite{CIFAKE2023}) + \CTwoPA{}/\EXIF{} provenance suite. & Fall pilot \& PR~\#104 CLIP/embedding-head candidates suffered $23.8\%$--$55.2\%$ authentic \FPR{} ($> \MaxFPR{}$). Executing the failure-to-decision rule retired pixel classifiers for Rev~0; cards show deterministic provenance, explicit SynthID non-guarantee disclosure, and a manual \texttt{synthid.com} verification link.\\
 \bottomrule
 \end{tabularx}
 }
@@ -1309,6 +1313,9 @@ Google Inc., ``Google TypeScript Style Guide,'' 2025. [Online]. Available: \url{
 
 \bibitem{PIPEDA}
 Office of the Privacy Commissioner of Canada, ``PIPEDA Fair Information Principles,'' 2024. [Online]. Available: \url{https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/p_principle/}.
+
+\bibitem{Nielsen1993}
+J.~Nielsen, \emph{Usability Engineering}. Boston, MA, USA: Academic Press, 1993, ch.~5, ``Response Times: The 3 Important Limits.''
 
 \end{thebibliography}
 

@@ -44,7 +44,7 @@
 
 \title{Module Guide for Verity}
 \author{\authname}
-\date{November 22, 2026}
+\date{December 15, 2026}
 
 \maketitle
 
@@ -59,6 +59,7 @@
 2026-11-18 & Jaden Moore & Clarified testable contracts and constants, added the module-level implementation schedule, aligned verification references, and completed design navigation.\\
 2026-11-21 & Calvin Salsali, Raymond Tao, Jaden Moore, Richard Han & Added the Abbreviations and Acronyms table, clarified M8's shared image/provenance secret, aligned availability wording with end-to-end probes, and updated the Generative AI disclosure.\\
 2026-11-22 & Calvin Salsali, Raymond Tao, Jaden Moore, Richard Han & Addressed Team 16 peer review: added M5 to the FR2 trace, tightened the M8 shared-secret justification, and labelled modules M1--M10 in the hierarchy table.\\
+2026-12-15 & Calvin Salsali, Raymond Tao, Jaden Moore, Richard Han & Revision 0 scope sync (Issue \#108): added Option A Fraud \& Scam Risk Detection (selected text, embedded URLs, optional user-consented current page hostname only) across M7/M9/M3 under FR5/SR2; retired statistical AI-image classification in M8 (23.8\%--55.2\% authentic FPR in Fall pilot/PR~\#104 $> 10\%$ MAX\_FPR) and scoped M8 to local in-memory C2PA/EXIF provenance (FR13) plus optional FR8-consented SynthID watermark checks with explicit non-guarantee disclosure and manual \texttt{synthid.com} fallback.\\
 \bottomrule
 \end{tabularx}
 
@@ -107,7 +108,7 @@ V\&V & Verification and Validation\\
 
 \section{Introduction}
 
-Verity checks text or a static image a user selects on a webpage. It returns the signals it found, how much weight to give them, and a next step the user can take. This guide describes the proposed architecture for Revision $-1$. The modules below are work assignments; their contracts are in the \href{\pdfbase/Design/SoftDetailedDes/MIS.pdf}{Module Interface Specification (MIS)}.
+Verity checks text or a static image a user selects on a webpage. For text, it extracts AI-generation signals and Option~A fraud/scam risk indicators from the selected text, embedded URLs inside that selection, and an optional explicitly user-consented current page hostname only (never full page URLs, query strings, paths, or cookies). For static images, statistical pixel-based AI-image classification is formally retired for Revision~0 after Fall pilot and PR~\#104 evaluations recorded $23.8\%$--$55.2\%$ clean and recompressed authentic false-positive rates (exceeding the $10.0\%$ \texttt{MAX\_FPR} ceiling); M8 is instead scoped to local in-memory C2PA Content Credentials and EXIF provenance inspection (FR13) plus an optional FR8-consented external SynthID watermark check (Google Vertex AI Verify AI) with explicit non-guarantee disclosure and a manual \texttt{synthid.com} fallback link. Verity returns the signals it found, how much weight to give them, and a next step the user can take. This guide describes the Revision~0 architecture. The modules below are work assignments; their contracts are in the \href{\pdfbase/Design/SoftDetailedDes/MIS.pdf}{Module Interface Specification (MIS)}.
 
 The browser extension handles selection, consent, and display. The team-controlled analysis service validates inputs and runs detectors. For the development and demo setup that service runs on the developer or demo host. Moving it to a team-controlled remote host changes the connection address and deployment, while keeping the same ownership boundary. An optional third-party provider is outside that boundary and stays disabled unless its retention terms are approved and the user consents to a specific transfer. The offline evaluation harness runs as a separate developer process on labelled benchmark data. It is within the project scope and outside the live request path.
 
@@ -127,11 +128,11 @@ Each anticipated change has exactly one owning leaf module. Several independent 
 \endfirsthead
 \toprule Design & SRS & Likely change & Owner \\ \midrule
 \endhead
-AC1 & LC1 & Change text detector weights or architecture. & \modref{7} \\
-AC2 & LC1 & Change image detector weights or architecture. & \modref{8} \\
+AC1 & LC1 & Change text AI-generation or fraud/scam detector weights or architecture. & \modref{7} \\
+AC2 & LC1 & Update provenance parsers, optional watermark adapters, or future image detectors (statistical AI-image classifier retired in Rev~0). & \modref{8} \\
 AC3 & LC2 & Retain classification for one modality or change its abstention thresholds. & \modref{9} \\
-AC4 & LC3 & Add a text signal or attribution method. & \modref{7} \\
-AC5 & LC3 & Extend visual or provenance evidence. & \modref{8} \\
+AC4 & LC3 & Add a text AI-generation or fraud/scam risk signal or attribution method. & \modref{7} \\
+AC5 & LC3 & Extend local provenance (EXIF/C2PA) or optional consented watermark (SynthID) evidence. & \modref{8} \\
 AC6 & LC4 & Change admissible text or image limits. & \modref{4} \\
 AC7 & LC4 & Change the processing deadline or available worker capacity. & \modref{5} \\
 AC8 & LC5 & Switch the team service endpoint between developer host and managed host. & \modref{1} \\
@@ -196,9 +197,9 @@ Software-Decision-Hiding & M7: Text signals\\
 
 \textbf{One owner for state.} M5 makes the final service-state decision for every admitted check. M3 separately owns the card's active selection and can immediately show a local cancellation. Both ends match the request key and session. Replacing the card or cancelling it must never allow a late response to show up on the next check.
 
-\textbf{Two places to enforce boundaries.} M1 and M2 limit browser access and ask for consent before a provider transfer. M5 enforces the approved route again, so a stale browser decision cannot authorize a new selection or provider. M4 enforces product bounds before classification. M6 handles request-owned payload references across the browser and service. The cleanup target covers application-owned work and references. Already transmitted bytes are governed by the provider's disclosed policy.
+\textbf{Two places to enforce boundaries.} M1 and M2 limit browser access (capturing only the selected node plus, when explicitly opted in for a text fraud/scam check, the current page hostname only---never full URLs, query strings, or cookies) and ask for FR8 consent before any third-party provider transfer such as an optional SynthID watermark check. M5 enforces the approved route again, so a stale browser decision cannot authorize a new selection or provider. M4 enforces product bounds and strict hostname syntax before analysis. M6 handles request-owned payload references across the browser and service. The cleanup target covers application-owned work and references. Already transmitted bytes are governed by the provider's disclosed policy.
 
-\textbf{Evidence is a condition of completion.} M9 needs a supported, calibrated decision and at least one grounded observation. M3 still checks the response envelope. A source tag tells the reader where a signal came from. A missing provenance manifest is recorded as missing and carries no claim about who made the image. An inconclusive check and an execution failure show different explanations and neither receives a low-risk badge.
+\textbf{Evidence is a condition of completion.} M9 needs a supported, calibrated decision (or deterministic provenance/watermark observation) and at least one grounded observation. M3 still checks the response envelope. A source tag tells the reader where a signal came from. Fraud and scam risk signals describe observable text, embedded-URL, and optional hostname indicators without proving fraud (FR5) or accusing authors or sellers (SR2). For images, statistical AI-image classification is retired in Revision~0; a missing provenance manifest is recorded as missing and carries no claim about who made the image, and any optional SynthID check displays an explicit non-guarantee disclosure alongside a manual \texttt{synthid.com} verification link. An inconclusive check and an execution failure show different explanations and neither receives a low-risk badge.
 
 \textbf{Bounded concurrency.} M5 sizes the reference setup to admit at least the SRS concurrent-request target. A capacity refusal is shown as a busy service response before admission. Already admitted work keeps its own deadline and cancellation handling. Availability follows NFT-8 in the V\&V Plan: periodic end-to-end valid checks paired with \texttt{GET /healthz} probes over the evaluation window. Fault recovery and concurrent burst capacity are verified separately; a healthy endpoint alone does not establish availability.
 
@@ -223,14 +224,14 @@ These modules implement capture, display, validation, coordination and transient
 
 \begin{description}
 \item[Secrets:] Scoped submission workflow.
-\item[Services:] Start a check for one item, obtain scoped consent if required, and send only the authorized item (S1, C1). Change AC12.
+\item[Services:] Start a check for one item (with optional user-consented current page hostname only for text fraud/scam checks, never full URLs/query strings/cookies), obtain scoped FR8 consent if an optional external provider (e.g., SynthID) is requested, and send only the authorized item (S1, C1). Change AC12.
 \end{description}
 
 \subsubsection{Result card (\modref{3})}
 
 \begin{description}
 \item[Secrets:] Presentation of results and uncertainty.
-\item[Services:] Show the active check's status, evidence and next step, or a corrective message. Ignore old or unrelated replies (S1, C2). Change AC9.
+\item[Services:] Show the active check's status, non-accusatory AI-generation, fraud/scam risk (FR5, SR2), or provenance/watermark evidence, explicit SynthID non-guarantee disclosure, and independent next step (including a manual \texttt{synthid.com} link), or a corrective message. Ignore old or unrelated replies (S1, C2). Change AC9.
 \end{description}
 
 \subsubsection{Input validation (\modref{4})}
@@ -261,22 +262,22 @@ These modules hide detector, assessment and offline-evaluation decisions.
 \subsubsection{Text signals (\modref{7})}
 
 \begin{description}
-\item[Secrets:] Text analysis strategy.
-\item[Services:] Produce candidate text signals and their sources from a validated input (S3, C6). Changes AC1 and AC4.
+\item[Secrets:] Text analysis strategy (AI-generation classification and Option~A fraud/scam risk extraction).
+\item[Services:] Produce candidate AI-generation signals and non-accusatory fraud/scam risk indicators (from selected webpage text, embedded URLs, and optional user-consented current page hostname only) with grounded source locators from a validated input (S3, C6). Changes AC1 and AC4.
 \end{description}
 
 \subsubsection{Image signals and provenance (\modref{8})}
 
 \begin{description}
-\item[Secrets:] Image analysis strategy (justified exception: visual analysis and EXIF/C2PA parsing share one bounded M4 image payload to avoid double-decoding untrusted bytes while returning separate visual and provenance fields).
-\item[Services:] Return visual signals and a separate provenance observation from a supported image (S3, C6). Changes AC2 and AC5.
+\item[Secrets:] Image provenance and optional consented watermark strategy (statistical pixel-based AI-image classification is retired in Revision~0 following Fall pilot and PR~\#104 evidence of $23.8\%$--$55.2\%$ authentic FPR exceeding $10\%$ \texttt{MAX\_FPR}; justified shared-secret exception: local in-memory EXIF/C2PA parsing and the optional FR8-consented external SynthID watermark adapter share one bounded M4 image payload to avoid double-decoding untrusted bytes while returning separate provenance and watermark fields).
+\item[Services:] Return local in-memory EXIF and C2PA Content Credentials provenance observations (FR13) and, when zero-retention parity and per-request FR8 consent hold, an optional Vertex AI Verify AI SynthID watermark observation with explicit non-guarantee disclosure (S3, C6). Changes AC2 and AC5.
 \end{description}
 
 \subsubsection{Assessment policy (\modref{9})}
 
 \begin{description}
 \item[Secrets:] Assessment decision policy.
-\item[Services:] Convert signals into an evidence-backed assessment or an inconclusive result, with a reason and next step (S3, C6). Change AC3.
+\item[Services:] Convert M7 text AI/fraud signals (preserving FR5 non-guarantee of fraud and SR2 non-accusatory framing) or M8 image provenance/watermark observations into an evidence-backed assessment or an inconclusive result, with visible uncertainty, SynthID non-guarantee notice where applicable, and an independent next step including a manual \texttt{synthid.com} verification link (S3, C6). Change AC3.
 \end{description}
 
 \subsubsection{Offline evaluation (\modref{10})}
@@ -296,11 +297,11 @@ The requirement rows list the implementing module first, followed by modules tha
 \endfirsthead
 \toprule SRS & Modules & Design responsibility \\ \midrule
 \endhead
-FR1 & \modref{2}, \modref{1} & Explicit scoped selection and modality preview \\
+FR1 & \modref{2}, \modref{1} & Explicit scoped selection, optional consented page hostname only, and modality preview \\
 FR2 & \modref{4}, \modref{5}, \modref{3} & Validation rules (M4), pre-admission gating before detectors (M5), and corrective rejection display (M3) \\
-FR3 & \modref{9}, \modref{3}, \modref{7}, \modref{8} & Evidence-backed result with limitations \\
+FR3 & \modref{9}, \modref{3}, \modref{7}, \modref{8} & Evidence-backed AI/fraud/provenance result with limitations and false-positive warning \\
 FR4 & \modref{9}, \modref{3}, \modref{5} & Abstention and visible uncertainty \\
-FR5 & \modref{3}, \modref{9} & Next verification step and non-guarantee \\
+FR5 & \modref{3}, \modref{9} & Next verification step (incl.\ manual \texttt{synthid.com} link) and non-guarantee of truth/authenticity/fraud \\
 FR6 & \modref{5}, \modref{3} & Lifecycle and failure display \\
 FR7 & \modref{9}, \modref{7}, \modref{8}, \modref{3} & Evidence support, source tags and inert inputs \\
 FR8 & \modref{2}, \modref{5}, \modref{1} & Request-scoped consent and transfer gate \\
@@ -308,7 +309,7 @@ FR9 & \modref{6}, \modref{5}, \modref{2} & Transient cleanup and no persistent r
 FR10 & \modref{5}, \modref{3}, \modref{6} & Request/session binding and isolation \\
 FR11 & \modref{5}, \modref{3}, \modref{6} & Cancellation and suppression of late replies \\
 FR12 & \modref{10} & Split provenance and replayable metrics \\
-FR13 & \modref{8}, \modref{9}, \modref{3} & Image metadata status and interpretation \\
+FR13 & \modref{8}, \modref{9}, \modref{3} & Local EXIF/C2PA provenance status, optional FR8-consented SynthID check, and non-guarantee interpretation \\
 FR14 & \modref{10} & Per-slice metrics and abstention counts \\
 NFR1 & \modref{10}, \modref{9}, \modref{7}, \modref{8} & Measure accuracy, false positives and coverage \\
 NFR2 & \modref{3}, \modref{2} & Comprehensible workflow and result \\
@@ -410,9 +411,9 @@ Table~\ref{TblSchedule} is the proposed implementation plan from this review to 
 Nov 19--27 & M1: Calvin Salsali; Jaden Moore & Host bridge, scoped capture and extension-controlled results; M4's input-limit interface is the prerequisite, with transport stubs developed in parallel. Exercise restricted pages, cross-origin images and encrypted service transport (FT-1). \\
 Nov 19--27 & M4: Jaden Moore; Richard Han & Stateless validator; no module prerequisite. Check all nine input classes, Unicode code points, media headers and decoding bounds (FT-2--FT-4). \\
 Nov 19--Dec 4 & M6: Richard Han; Jaden Moore & Memory ownership, lease revocation and cleanup receipts; no module prerequisite. Verify no raw disk/log writes and release after each terminal outcome (NFT-4, UT-C5). \\
-Nov 23--Dec 11 & M7: Raymond Tao; Richard Han & Text detector and applicability profile; freeze licensed model artifacts. Unit-check signal locators and unavailable/unsupported applicability; record held-out genre evidence before directional release (FT-8--FT-9). \\
-Nov 23--Dec 11 & M8: Raymond Tao; Richard Han & Visual detector and provenance parsers; freeze licensed model artifacts. Check original, metadata-absent and inconsistent images, plus parser failure (FT-6). \\
-Nov 30--Dec 11 & M9: Raymond Tao; Jaden Moore & Frozen calibration and abstention profile; use versioned M7/M8 signal fixtures. Verify margin boundaries, missing signals and no-guarantee wording (FT-7--FT-9). \\
+Nov 23--Dec 11 & M7: Raymond Tao; Richard Han & Text AI-generation detector, Option~A fraud/scam risk extractor (selected text, embedded URLs, optional consented hostname), and applicability profile; freeze licensed model artifacts. Unit-check signal locators, non-accusatory framing, and unsupported genre abstention (FT-5, FT-8--FT-9). \\
+Nov 23--Dec 11 & M8: Raymond Tao; Richard Han & Local in-memory EXIF/C2PA provenance parser and optional FR8-consented Vertex AI Verify AI SynthID watermark adapter (statistical pixel-based AI-image classifier retired in Rev~0 after Fall pilot/PR~\#104 FPR failure). Check original, metadata-absent, inconsistent, and SynthID-unavailable images with explicit non-guarantee disclosure (FT-6, FT-9, FT-11). \\
+Nov 30--Dec 11 & M9: Raymond Tao; Jaden Moore & Frozen calibration and abstention profile for text AI/fraud signals and image provenance/watermark rules; use versioned M7/M8 signal fixtures. Verify margin boundaries, missing signals, no-guarantee wording (FR5/SR2), and manual \texttt{synthid.com} next step (FT-7--FT-9). \\
 Nov 30--Dec 18 & M10: Richard Han; Raymond Tao & Replay harness using M4 and M7--M9. Recompute metrics from all eligible outcomes, audit split leakage and subgroup counts, and independently replay the frozen run (FT-15, NFT-1, NFT-7, NFT-10). \\
 Dec 7--18 & M2: Calvin Salsali; Richard Han & Selection/consent workflow on M1. Verify approval binds one item and route, decline sends nothing and stale consent is rejected (FT-1, FT-11). \\
 Dec 7--18 & M3: Calvin Salsali; Jaden Moore & Result card on M1. Check all status variants, keyboard controls, false-positive warning and late-result suppression (FT-5, FT-10, FT-14, FT-16). \\

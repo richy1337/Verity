@@ -161,7 +161,7 @@
 
 \title{System Verification and Validation Plan for Verity:\\Explainable, Uncertainty-Aware Digital Content Assessment\\\progname{}}
 \author{\authname}
-\date{November 21, 2026}
+\date{December 15, 2026}
 
 \begin{document}
 \emergencystretch=3em
@@ -197,6 +197,7 @@
 2026-10-28 & Calvin Salsali, Raymond Tao, Jaden Moore, Richard Han & Completed \hyperref[test:FT-1]{FT-1}--\hyperref[test:FT-15]{FT-15}, \hyperref[test:NFT-1]{NFT-1}--\hyperref[test:NFT-10]{NFT-10}, \hyperref[ut:C1]{UT-C1}--\hyperref[ut:C7]{UT-C7}, and reflections.\\
 2026-11-02 & Richard Han, Jaden Moore, Raymond Tao, Calvin Salsali & Synced \SRS{} invariants, \texttt{C1}--\texttt{C7}, \hyperref[test:FT-16]{FT-16}, baselines, activity matrix, and Unicode bounds.\\
 2026-11-21 & Calvin Salsali, Raymond Tao, Jaden Moore, Richard Han & Condensed prose, stripped MacIDs, separated checks from tools, synced \texttt{UC1}--\texttt{UC4}, fixed Team 16/12/06 roles and \POC{}/Code Review dates, and added 8-item \SRS{} checklist, 4-role walkthrough, \hyperref[test:FT-5]{FT-5}/\hyperref[test:FT-6]{FT-6} tone and genre gates, cold/warm \hyperref[test:NFT-3]{NFT-3}, role-based \hyperref[test:NFT-7]{NFT-7}, 60-min e2e/burst \hyperref[test:NFT-8]{NFT-8}, \hyperref[test:NFT-10]{NFT-10} rules, Survey C1(d)/Q2, and \texttt{pdfs/} links.\\
+2026-12-15 & Calvin Salsali, Raymond Tao, Jaden Moore, Richard Han & Course compliance \& Rev~0 scope sync (\href{https://github.com/richy1337/Verity/issues/106}{Issues \#106}--\href{https://github.com/richy1337/Verity/issues/108}{\#108}): removed inaccurate \texttt{ExceptionsGranted.md} custom-doc reference; synced Option~A Fraud \& Scam Risk Detection (selected text, embedded URLs, optional consented page hostname only) under \hyperref[req:FR5]{FR5}/\hyperref[req:SR2]{SR2}; retired statistical AI-image classification in \hyperref[test:NFT-1]{NFT-1}/\hyperref[test:NFT-10]{NFT-10} ($23.8\%$--$55.2\%$ authentic \FPR{} in Fall pilot/PR~\#104 $> \MaxFPR{}$) in favour of local \EXIF{}/\CTwoPA{} provenance (\hyperref[test:FT-9]{FT-9}) and optional \hyperref[req:FR8]{FR8}-consented SynthID checks (\hyperref[test:FT-11]{FT-11}) with explicit non-guarantee disclosure and \texttt{synthid.com} fallback; added \SRS{} Table~6 ceiling-aware baseline criterion.\\
 \end{tabularx}
 \endgroup
 
@@ -328,7 +329,7 @@ This section defines verification scope, risk priorities, exclusions, custom del
 
 \subsection{Summary}\label{subsec:summary}
 
-\textbf{Verity} pairs a Chromium \MVThree{} extension with a Python FastAPI service and offline \CLI{} runner. Users check selected text (\MinTextLength{} $\le \SymLT \le$ \MaxTextLength{}) or static images (PNG/JPEG/WebP; \MinImageDim{} $\le \SymImgDims \le$ \MaxImageDim{}, $\SymImgBytes \le$ \MaxImageSize{}) for \AI{}-generation, manipulation, and \EXIF{}/\CTwoPA{} signals without truth or fraud claims. Testing spans \texttt{S1}--\texttt{S4} and \texttt{C1}--\texttt{C7}: (1) scoped capture/bounds (\texttt{C1}, \texttt{C3}); (2) grounded tags $\SymEsrc$ and abstention (\texttt{C6}); (3) lifecycle $\SymStatus$, \UUID{} (v4) isolation, and release $\le$ \MaxRetentionTime{} (\texttt{C2}, \texttt{C4}, \texttt{C5}); and (4) offline benchmark/fairness audits (\texttt{C7}).
+\textbf{Verity} pairs a Chromium \MVThree{} extension with a Python FastAPI service and offline \CLI{} runner. Users check selected text (\MinTextLength{} $\le \SymLT \le$ \MaxTextLength{}, plus embedded URLs and an optional user-consented current page hostname only) for \AI{}-generation and Option~A fraud/scam risk indicators, or static images (PNG/JPEG/WebP; \MinImageDim{} $\le \SymImgDims \le$ \MaxImageDim{}, $\SymImgBytes \le$ \MaxImageSize{}) for local in-memory \EXIF{}/\CTwoPA{} provenance plus an optional \hyperref[req:FR8]{FR8}-consented external SynthID watermark check (statistical AI-image classification is retired for Revision~0 after Fall pilot/PR~\#104 authentic \FPR{} reached $23.8\%$--$55.2\% > \MaxFPR{}$), without truth or fraud claims. Testing spans \texttt{S1}--\texttt{S4} and \texttt{C1}--\texttt{C7}: (1) scoped capture/bounds (\texttt{C1}, \texttt{C3}); (2) grounded tags $\SymEsrc$, non-accusatory fraud/AI signals, provenance/SynthID non-guarantee, and abstention (\texttt{C6}); (3) lifecycle $\SymStatus$, \UUID{} (v4) isolation, and release $\le$ \MaxRetentionTime{} (\texttt{C2}, \texttt{C4}, \texttt{C5}); and (4) offline benchmark/fairness audits (\texttt{C7}).
 
 \subsection{Objectives and Scope Priorities}\label{subsec:objectives}
 
@@ -346,7 +347,7 @@ Latency, portability, installability, and modularity (\hyperref[req:NFR3]{NFR3},
 
 \subsection{Custom Documents}\label{subsec:custom-docs}
 
-Two approved Custom Deliverables appear in \texttt{ExceptionsGranted.md} (Issue~\href{https://github.com/richy1337/Verity/issues/17}{\#17}; external course roster update pending):
+Two approved Custom Deliverables (confirmed with the \TA{} in Issue~\href{https://github.com/richy1337/Verity/issues/17}{\#17}; \texttt{Exceptions\allowbreak{}Granted.md} is reserved strictly for instructor-granted structural or multi-repository exceptions):
 \begin{itemize}[leftmargin=*, itemsep=0.5pt, topsep=2pt]
     \item \textbf{CD-Fall: ML Model Report} \cite{VerityMLReport2026} (Raymond Tao): documents CPU pilots (\texttt{docs/\allowbreak{}CDs/\allowbreak{}MLReport/\allowbreak{}experiment/}) running \hyperref[test:FT-15]{FT-15}/\hyperref[test:NFT-1]{NFT-1}/\hyperref[test:NFT-7]{NFT-7}/\hyperref[test:NFT-10]{NFT-10} on HC3 and Tiny-GenImage slices and motivating Rev~0 calibration.
     \item \textbf{CD-Winter: Usability Testing Report} (Week 22, Mar 8, 2027; Calvin Salsali): executes Section~\ref{subsec:software-validation}, \hyperref[test:NFT-2]{NFT-2}, and \hyperref[test:NFT-6]{NFT-6} with $\ge$ \MinUsabilityParticipants{} participants.
@@ -596,8 +597,8 @@ Area~1 tests verify scoped capture (\hyperref[req:FR1]{FR1}, \hyperref[req:SR8]{
 \begin{vnvfields}
     \item \textbf{Control:} Dynamic, automatic. \;\textbar{}\; \textbf{Reqs:} \SRS{} System Context Boundary; \hyperref[req:FR1]{FR1}, \hyperref[req:SR8]{SR8}, \hyperref[req:NFR.E.3]{NFR.E.3}, \hyperref[haz:H4]{H4}.
     \item \textbf{Setup:} Release extension on \texttt{FX-PAGE-SCOPE} (origin A: 500-char \texttt{\#target}, \texttt{CANARY\_\allowbreak{}SECRET\_\allowbreak{}PII}, cookies/\texttt{localStorage}, origin A/B PNGs) and \texttt{chrome://\allowbreak{}extensions}.
-    \item \textbf{Input:} (A) Idle 30\,s; (B) select \texttt{\#target} + note \texttt{VERITY\_\allowbreak{}NOTE\_\allowbreak{}CANARY}; (C) origin-A PNG; (D) origin-B PNG; (E) \texttt{chrome://\allowbreak{}extensions}.
-    \item \textbf{Output:} (A) 0 DOM reads/requests; (B) \UI{} shows \texttt{text} (500 chars), payload matches \texttt{\#target}+\texttt{user\_\allowbreak{}note} without canary/cookies/storage; (C) SHA-256 match; (D) valid bytes or \hyperref[req:FR1]{FR1} notice (no silent no-op); (E) restricted-page notice; manifest audit passes.
+    \item \textbf{Input:} (A) Idle 30\,s; (B) select \texttt{\#target} + note \texttt{VERITY\_\allowbreak{}NOTE\_\allowbreak{}CANARY} on URL with query/fragment (\texttt{?token=SECRET\#frag}), testing hostname opt-out vs.\ opt-in; (C) origin-A PNG; (D) origin-B PNG; (E) \texttt{chrome://\allowbreak{}extensions}.
+    \item \textbf{Output:} (A) 0 DOM reads/requests; (B) \UI{} shows \texttt{text} (500 chars), payload matches \texttt{\#target}+\texttt{user\_\allowbreak{}note} without canary/cookies/storage, omits hostname when opt-out, and transmits hostname only (0 path/query/fragment bytes) when opted in; (C) SHA-256 match; (D) valid bytes or \hyperref[req:FR1]{FR1} notice (no silent no-op); (E) restricted-page notice; manifest audit passes.
     \item \textbf{Run:} Playwright runs A--E, logs API calls, and audits manifest.
 \end{vnvfields}
 
@@ -636,8 +637,8 @@ Area~2 verifies non-accusatory grounded outputs (\hyperref[req:FR3]{FR3}, \hyper
 \begin{vnvfields}
     \item \textbf{Control:} Dynamic, automatic + independent 2-reviewer tone audit. \;\textbar{}\; \textbf{Reqs:} Neutral wording \& subtle blame controls; \hyperref[req:FR3]{FR3}, \hyperref[req:SR1]{SR1}, \hyperref[req:SR2]{SR2}, \hyperref[haz:H1]{H1}, \hyperref[haz:H5]{H5}.
     \item \textbf{Setup:} Pipeline with scores outside $(\SymTauLow, \SymTauHigh)$ and $\SymGenreGate = \texttt{true}$.
-    \item \textbf{Input:} \texttt{FX-EVID}: \texttt{evidence/\allowbreak{}text-pos-1..3.txt}, \texttt{text-neg-1..3.txt}, \texttt{img-pos-1..2.png}, \texttt{img-neg-1..2.png} (\texttt{expected.json}), + 5 subtle controls (\texttt{evidence/\allowbreak{}subtle\_\allowbreak{}accusations.json}).
-    \item \textbf{Output:} (1) All 10 return \texttt{completed} (valid S.5 schema, $\ge 1$ \texttt{signals[]} with $\SymEsrc$ tag + locator, non-null \texttt{uncertainty}, \texttt{limitations[]}); (2) \texttt{pos} cards render the false-positive warning; (3) 0 \texttt{FX-LEX/\allowbreak{}accusatory.txt} hits; both blind reviewers score 0 (0--2 blame scale) on outputs and $\ge 1$ on all 5 subtle controls.
+    \item \textbf{Input:} \texttt{FX-EVID}: \texttt{evidence/\allowbreak{}text-pos-1..3.txt}, \texttt{text-neg-1..3.txt} (incl.\ Option~A fraud/scam risk and benign text/URL cases), \texttt{img-pos-1..2.png}, \texttt{img-neg-1..2.png} (\texttt{expected.json}), + 5 subtle controls (\texttt{evidence/\allowbreak{}subtle\_\allowbreak{}accusations.json}).
+    \item \textbf{Output:} (1) All 10 return \texttt{completed} (valid S.5 schema, $\ge 1$ \texttt{signals[]} with $\SymEsrc$ tag + locator, non-null \texttt{uncertainty}, \texttt{limitations[]}); (2) \texttt{pos} AI/fraud cards render the false-positive warning and never claim fraud proof (\hyperref[req:FR5]{FR5}); (3) 0 \texttt{FX-LEX/\allowbreak{}accusatory.txt} hits; both blind reviewers score 0 (0--2 blame scale) on outputs and $\ge 1$ on all 5 subtle controls.
     \item \textbf{Run:} pytest checks schema/banner/lexicon; Playwright captures cards; Salsali \& Han blindly score with shuffled \texttt{subtle\_\allowbreak{}accusations.json}.
 \end{vnvfields}
 
@@ -655,7 +656,7 @@ Area~2 verifies non-accusatory grounded outputs (\hyperref[req:FR3]{FR3}, \hyper
     \item \textbf{Control:} Dynamic, automatic. \;\textbar{}\; \textbf{Reqs:} \SRS{} S.9.1 guidance \& non-guarantee; \hyperref[req:FR5]{FR5}, \hyperref[req:SR3]{SR3}, \hyperref[haz:H2]{H2}, \hyperref[haz:H5]{H5}.
     \item \textbf{Setup:} Pipeline with stub scores across \texttt{completed} (high/low risk) and \texttt{inconclusive}.
     \item \textbf{Input:} Text and image fixtures from \texttt{FX-EVID} and \texttt{FX-ABST}.
-    \item \textbf{Output:} 100\% have $\ge 1$ \texttt{verification\_\allowbreak{}steps[]} item, render \texttt{LIMIT\_\allowbreak{}NO\_\allowbreak{}GUARANTEE}, and match 0 \texttt{FX-LEX/\allowbreak{}guarantee.txt} terms.
+    \item \textbf{Output:} 100\% have $\ge 1$ \texttt{verification\_\allowbreak{}steps[]} item (including a manual \texttt{synthid.com} verification link and SynthID non-guarantee disclosure on image cards), render \texttt{LIMIT\_\allowbreak{}NO\_\allowbreak{}GUARANTEE}, and match 0 \texttt{FX-LEX/\allowbreak{}guarantee.txt} terms.
     \item \textbf{Run:} pytest checks schema/lexicon; Playwright verifies UI notices.
 \end{vnvfields}
 
@@ -668,13 +669,13 @@ Area~2 verifies non-accusatory grounded outputs (\hyperref[req:FR3]{FR3}, \hyper
     \item \textbf{Run:} pytest runs twin, live-policy, and \texttt{FX-GROUND} locator checks.
 \end{vnvfields}
 
-\vnvcase{test:FT-9}{FT-9}{EXIF and C2PA Provenance Classification}
+\vnvcase{test:FT-9}{FT-9}{EXIF/C2PA Provenance Classification and Optional SynthID Watermark Check}
 \begin{vnvfields}
-    \item \textbf{Control:} Dynamic, automatic. \;\textbar{}\; \textbf{Reqs:} \hyperref[req:FR13]{FR13} metadata classification \cite{C2PASpec2024}; \hyperref[req:FR13]{FR13}, \hyperref[req:FR3]{FR3}, \hyperref[req:FR7]{FR7}, \hyperref[req:SR1]{SR1}, \hyperref[req:SR5]{SR5}, \hyperref[haz:H1]{H1}, \hyperref[haz:H3]{H3}.
-    \item \textbf{Setup:} Provenance parser active.
-    \item \textbf{Input:} \texttt{FX-PROV} (30 $1024^2$ photos): Class A signed originals; Class B JPEG-70 stripped copies; Class C pixel edits or \EXIF{}/\CTwoPA{} contradictions.
-    \item \textbf{Output:} 100\% accuracy: \texttt{present\_\allowbreak{}valid} (\texttt{observed\_\allowbreak{}signal}) on A; \texttt{absent\_\allowbreak{}or\_\allowbreak{}stripped} with stripping note on B; \texttt{inconsistent} with mismatched locator on C.
-    \item \textbf{Run:} pytest validates all 30 photos against manifest classes/locators.
+    \item \textbf{Control:} Dynamic, automatic. \;\textbar{}\; \textbf{Reqs:} \hyperref[req:FR13]{FR13} metadata \& optional watermark inspection \cite{C2PASpec2024}; \hyperref[req:FR13]{FR13}, \hyperref[req:FR3]{FR3}, \hyperref[req:FR5]{FR5}, \hyperref[req:FR7]{FR7}, \hyperref[req:FR8]{FR8}, \hyperref[req:SR1]{SR1}, \hyperref[req:SR5]{SR5}, \hyperref[haz:H1]{H1}, \hyperref[haz:H3]{H3}.
+    \item \textbf{Setup:} Local \EXIF{}/\CTwoPA{} provenance parser active (statistical pixel AI-image classifier retired in Rev~0); mocked/live optional Vertex AI Verify AI SynthID client gated by \hyperref[req:FR8]{FR8} consent.
+    \item \textbf{Input:} \texttt{FX-PROV} (30 $1024^2$ photos): Class A signed originals; Class B JPEG-70 stripped copies (tested with SynthID declined vs.\ consented detected/undetected); Class C pixel edits or \EXIF{}/\CTwoPA{} contradictions.
+    \item \textbf{Output:} 100\% provenance accuracy: \texttt{present\_\allowbreak{}valid} (\texttt{observed\_\allowbreak{}signal}) on A; \texttt{absent\_\allowbreak{}or\_\allowbreak{}stripped} with stripping note (and \texttt{inconclusive} when no watermark detected) on B; \texttt{inconsistent} with mismatched locator on C. Consented SynthID returns \texttt{external\_\allowbreak{}reference} with explicit non-guarantee disclosure; declined/unavailable SynthID sends 0 external bytes and renders manual \texttt{synthid.com} link.
+    \item \textbf{Run:} pytest validates all 30 photos against manifest classes, SynthID consent/non-guarantee notices, and locators.
 \end{vnvfields}
 
 \subsubsection{Area 3: Lifecycle, Consent, Privacy, Isolation, and Host-Page Integrity (\texttt{S1}, \texttt{S2})}\label{subsubsec:area3}
@@ -693,9 +694,9 @@ Area~3 verifies state exclusivity, timeouts, consent gating, zero persistence, b
 \vnvcase{test:FT-11}{FT-11}{Informed Consent Gate and External Transfer Control}
 \begin{vnvfields}
     \item \textbf{Control:} Dynamic, automatic. \;\textbar{}\; \textbf{Reqs:} \hyperref[req:FR8]{FR8} criterion, Class~8; \hyperref[req:FR8]{FR8}, \hyperref[req:FR9]{FR9}, \hyperref[req:SR8]{SR8}, \hyperref[req:NFR4]{NFR4}, \hyperref[haz:H4]{H4}.
-    \item \textbf{Setup:} External provider configured with socket allowlist and packet capture.
-    \item \textbf{Input:} Valid text check: (A) \texttt{Decline}; (B) incompatible retention terms; (C) \texttt{Approve}; (D) approve then cancel mid-transfer.
-    \item \textbf{Output:} Prompt shows recipient, scope, retention, non-recallability. (A) Unadmitted \texttt{cancelled}, 0 calls/egress, cleanup $\le$ \MaxRetentionTime{}; (B) disabled pre-prompt; (C) \TLS{} only (\texttt{SRS-C6}); (D) \texttt{cancelled}, stream halts, late reply dropped.
+    \item \textbf{Setup:} External provider configured (including optional Google Vertex AI Verify AI SynthID watermark endpoint) with socket allowlist and packet capture.
+    \item \textbf{Input:} Valid text or static-image check: (A) \texttt{Decline}; (B) incompatible retention terms; (C) \texttt{Approve}; (D) approve then cancel mid-transfer.
+    \item \textbf{Output:} Prompt shows recipient, scope, retention, non-recallability. (A) Unadmitted \texttt{cancelled} (or local-only provenance with manual \texttt{synthid.com} link), 0 calls/egress, cleanup $\le$ \MaxRetentionTime{}; (B) disabled pre-prompt; (C) \TLS{} only (\texttt{SRS-C6}); (D) \texttt{cancelled}, stream halts, late reply dropped.
     \item \textbf{Run:} Playwright drives consent; \texttt{pytest-socket} (CI) and \texttt{tcpdump} (milestone) verify 0 egress bytes.
 \end{vnvfields}
 
@@ -759,9 +760,9 @@ These tests evaluate held-out accuracy, abstention discipline, cross-member dete
 \vnvcase{test:NFT-1}{NFT-1}{Held-Out Accuracy, Coverage, False-Positive Rate, and Baseline Delta}
 \begin{vnvfields}
     \item \textbf{Type:} Non-functional (classification accuracy), dynamic, automatic. \;\textbar{}\; \textbf{Reqs:} \hyperref[req:NFR1]{NFR1}, \hyperref[req:FR12]{FR12}, \hyperref[req:FR14]{FR14}, \hyperref[req:SR1]{SR1}, \hyperref[req:SR2]{SR2}, \hyperref[haz:H1]{H1}, \hyperref[haz:H2]{H2}, \hyperref[haz:H10]{H10}.
-    \item \textbf{Setup:} Calibrated detectors (RoBERTa/DeBERTa; ViT/CLIP+\ELA{}) with frozen $\SymTauAbs$; baselines $\SymBaseline_{\text{text}}$=TF-IDF+LR, $\SymBaseline_{\text{image}}$=ResNet-18; anchored to \texttt{docs/\allowbreak{}CDs/\allowbreak{}MLReport/\allowbreak{}experiment/}.
-    \item \textbf{Input:} Run \hyperref[test:FT-15]{FT-15} across $N=$ \BenchmarkTestSize{} balanced held-out eligible items/modality (RAID/HC3 text; GenImage + recompressed images, $W_I, H_I \ge 64$).
-    \item \textbf{Output:} Per modality: $\SymFOneAssessed \ge$ \MinFOneScore{}, $\SymCoverage \ge$ \MinCoverage{}, $\SymFPRAssessed, \SymFPRAll \le$ \MaxFPR{} ($A_0=0$ fails), and $\SymFOneAssessed - F^{A}_{1,b} \ge$ \MinBaselineDelta{}; diagnostic $\SymFOneAll$ and confusion matrices logged.
+    \item \textbf{Setup:} Calibrated retained text detectors (RoBERTa/DeBERTa + Option~A fraud/scam risk indicators) with frozen $\SymTauAbs$ and baseline $\SymBaseline_{\text{text}}$=TF-IDF+LR, anchored to \texttt{docs/\allowbreak{}CDs/\allowbreak{}MLReport/\allowbreak{}experiment/}. \emph{Rev~0 Image Retirement:} statistical AI-image classification is retired after Fall pilot and PR~\#104 evaluations on \texttt{Tiny-GenImage} recorded $23.8\%$--$55.2\%$ authentic \FPR{} ($> \MaxFPR{}$); image verification proceeds via \hyperref[test:FT-9]{FT-9} provenance and \hyperref[test:FT-11]{FT-11} consented SynthID checks.
+    \item \textbf{Input:} Run \hyperref[test:FT-15]{FT-15} across $N=$ \BenchmarkTestSize{} balanced held-out eligible text items (RAID/HC3 + fraud/scam evaluation slices); retain archived \texttt{Tiny-GenImage} runs as retirement evidence.
+    \item \textbf{Output:} For retained text classification: $\SymFOneAssessed \ge$ \MinFOneScore{}, $\SymCoverage \ge$ \MinCoverage{}, $\SymFPRAssessed, \SymFPRAll \le$ \MaxFPR{} ($A_0=0$ fails), and baseline gain $\SymFOneAssessed - F^{A}_{1,b} \ge$ \MinBaselineDelta{} (or under the \SRS{} Table~6 ceiling-aware criterion when $F^{A}_{1,b} > 0.90$, $\ge 30\%$ relative Macro-$F_1$ error reduction, citing the Fall HC3 $0.984$ baseline ceiling); diagnostic $\SymFOneAll$ and confusion matrices logged.
     \item \textbf{Run:} Milestone run in CD-Fall \cite{VerityMLReport2026} and \VnV{} Report; failed gates invoke \SRS{} scope rules with \TA{} review (no post-hoc tuning).
 \end{vnvfields}
 
@@ -777,7 +778,7 @@ These tests evaluate held-out accuracy, abstention discipline, cross-member dete
 \vnvcase{test:NFT-10}{NFT-10}{ESL and Re-Compressed Image Fairness Audit}
 \begin{vnvfields}
     \item \textbf{Type:} Non-functional (fairness auditing), dynamic, automatic. \;\textbar{}\; \textbf{Reqs:} \hyperref[req:NFR10]{NFR10}, \hyperref[req:FR3]{FR3}, \hyperref[req:FR14]{FR14}, \hyperref[req:SR1]{SR1}, \hyperref[req:SR2]{SR2}, \hyperref[haz:H1]{H1}, \hyperref[haz:H10]{H10}.
-    \item \textbf{Setup:} Runner/UI over held-out authentic slices: native-English, Liang et al.\ \ESL{} \cite{Liang2023ESL}, academic prose; camera vs.\ JPEG-70/50 ($\ge$ \MinFairnessSliceSize{} source-distinct items/slice).
+    \item \textbf{Setup:} Runner/UI over held-out authentic text slices: native-English, Liang et al.\ \ESL{} \cite{Liang2023ESL}, academic prose, and benign commercial/listing text ($\ge$ \MinFairnessSliceSize{} source-distinct items/slice); archived JPEG-60/recompressed image slices remain documented as evidence of the Rev~0 statistical image classifier retirement.
     \item \textbf{Input:} Run \hyperref[test:FT-15]{FT-15} slice evaluation on all authentic subgroups and trigger UI limitation payload.
     \item \textbf{Output:} Logs assessed/all \FPR{}, neg. coverage, denominators, 95\% Wilson CIs, deltas: (1) \emph{Block/Fail:} slice $< \MinFairnessSliceSize{}$ or $A_0=0$; (2) \emph{Pass-with-Disclosure:} \hyperref[req:NFR1]{NFR1} passes and each $\FPR > \MaxFPR{}$ slice renders UI \texttt{limitations[]}; (3) \emph{Fail Overall:} \hyperref[req:NFR1]{NFR1} fails OR high-\FPR{} slice lacks UI notice and approved \SRS{} scope decision.
     \item \textbf{Run:} Slice script runs in \hyperref[test:NFT-1]{NFT-1}; Playwright checks rendered subgroup warnings.
@@ -994,8 +995,8 @@ TypeScript extension modules in \texttt{src/\allowbreak{}extension/} are tested 
 \vnvcase{ut:C1}{UT-C1}{Selection Capture, Modality Detection, and Consent Gate}
 \begin{vnvfields}
     \item \textbf{Type:} Functional unit test; dynamic, automatic.
-    \item \textbf{Input:} Mocked selection/image nodes, \texttt{chrome://\allowbreak{}settings}, \texttt{consentGranted = false}, untrusted click (\texttt{isTrusted = false}).
-    \item \textbf{Output:} Scoped metadata only, rejects restricted URLs, blocks unconsented calls, drops untrusted clicks (\texttt{npm run test:unit}).
+    \item \textbf{Input:} Mocked selection/image nodes, URL with path/query/cookies (hostname opt-in vs.\ opt-out), \texttt{chrome://\allowbreak{}settings}, \texttt{consentGranted = false}, untrusted click (\texttt{isTrusted = false}).
+    \item \textbf{Output:} Scoped metadata only (hostname-only stripping path/query/cookies when opted in, omitted when opt-out), rejects restricted URLs, blocks unconsented calls, drops untrusted clicks (\texttt{npm run test:unit}).
 \end{vnvfields}
 
 \vnvcase{ut:C2}{UT-C2}{Result Card State and Source-Tag Rendering}
@@ -1037,8 +1038,8 @@ Evidence grounding, threshold gates, and rational metrics run independently of l
 \vnvcase{ut:C6}{UT-C6}{Domain Gate, Abstention Margin, Provenance Parser, and Locator Validation}
 \begin{vnvfields}
     \item \textbf{Type:} Functional unit test; dynamic, automatic.
-    \item \textbf{Input:} Probabilities bracketing $0.5 \pm \SymTauAbs$ (tolerance \MarginEpsilon{}), $\SymGenreGate \in \{\texttt{true}, \texttt{false}\}$, intact/stripped/mismatched \EXIF{}/\CTwoPA{}, unresolved locators.
-    \item \textbf{Output:} $\SymGenreGate = \texttt{false}$ or $\SymMargin < \SymTauAbs - \MarginEpsilon$ yields \texttt{inconclusive}; valid margins yield \texttt{completed}; provenance classifies deterministically; ungrounded items drop pre-output.
+    \item \textbf{Input:} Probabilities bracketing $0.5 \pm \SymTauAbs$ (tolerance \MarginEpsilon{}), $\SymGenreGate \in \{\texttt{true}, \texttt{false}\}$, Option~A fraud/scam text + embedded-URL + hostname fixtures, intact/stripped/mismatched \EXIF{}/\CTwoPA{}, SynthID detected/undetected/not-requested payloads, unresolved locators.
+    \item \textbf{Output:} $\SymGenreGate = \texttt{false}$ or $\SymMargin < \SymTauAbs - \MarginEpsilon$ yields \texttt{inconclusive}; valid margins yield \texttt{completed}; fraud/scam signals carry grounded locators without accusing authors (\hyperref[req:SR2]{SR2}); provenance classifies deterministically; SynthID payloads emit non-guarantee disclosure and manual \texttt{synthid.com} fallback; ungrounded items drop pre-output.
 \end{vnvfields}
 
 \vnvcase{ut:C7}{UT-C7}{Selective and Full-Population Metrics and Counterexamples}
@@ -1187,7 +1188,7 @@ Table~\ref{TblVnVSymbolicConstants} synchronizes with \SRS{} Table~6; Table~\ref
 \phantomsection\label{const:MIN_F1_SCORE}\texttt{MIN\_\allowbreak{}F1\_\allowbreak{}SCORE} & 0.80 & Macro-$F_1$ & Min assessed Macro-$F_1$ (\hyperref[test:NFT-1]{NFT-1}, \hyperref[ut:C7]{UT-C7})\\
 \phantomsection\label{const:MIN_COVERAGE}\texttt{MIN\_\allowbreak{}COVERAGE} & 0.70 & Proportion & Min overall coverage (\hyperref[test:FT-15]{FT-15}, \hyperref[test:NFT-1]{NFT-1}, \hyperref[ut:C7]{UT-C7})\\
 \phantomsection\label{const:MAX_FPR}\texttt{MAX\_\allowbreak{}FPR} & 0.10 & Proportion & Max assessed and full \FPR{} (\hyperref[test:NFT-1]{NFT-1}, \hyperref[test:NFT-10]{NFT-10})\\
-\phantomsection\label{const:MIN_BASELINE_DELTA}\texttt{MIN\_\allowbreak{}BASELINE\_\allowbreak{}DELTA} & +0.10 & Macro-$F_1$ & Min gain over baseline $\SymBaseline$ (\hyperref[test:NFT-1]{NFT-1})\\
+\phantomsection\label{const:MIN_BASELINE_DELTA}\texttt{MIN\_\allowbreak{}BASELINE\_\allowbreak{}DELTA} & +0.10 & Macro-$F_1$ & Min gain over baseline $\SymBaseline$ (or $\ge 30\%$ relative error reduction if $F_{1,b}^A > 0.90$, \SRS{} Table~6; \hyperref[test:NFT-1]{NFT-1})\\
 \phantomsection\label{const:MIN_UNDERSTANDING_RATE}\texttt{MIN\_\allowbreak{}UNDERSTANDING\_\allowbreak{}RATE} & 0.80 & Proportion & Comprehension pass floor (\hyperref[test:NFT-2]{NFT-2})\\
 \phantomsection\label{const:MIN_USABILITY_PARTICIPANTS}\texttt{MIN\_\allowbreak{}USABILITY\_\allowbreak{}PARTICIPANTS} & 10 & People & Min study sample (\hyperref[test:NFT-2]{NFT-2}, \hyperref[test:NFT-6]{NFT-6})\\
 \phantomsection\label{const:MAX_RESPONSE_TIME}\texttt{MAX\_\allowbreak{}RESPONSE\_\allowbreak{}TIME} & 10.0 & s & Processing deadline (\hyperref[test:FT-10]{FT-10}, \hyperref[test:NFT-3]{NFT-3})\\

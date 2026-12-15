@@ -78,7 +78,7 @@
 
 \title{Hazard Analysis for Verity:\\Explainable, Uncertainty-Aware Digital Content Assessment\\\progname}
 \author{\authname}
-\date{November 21, 2026}
+\date{December 15, 2026}
 
 \begin{document}
 
@@ -109,6 +109,8 @@
 2026-10-28 & Raymond Tao, Richard Han & Added \texttt{TblHARiskEval} alias matching \texttt{TblRiskRegister} for Team~16 review (\href{https://github.com/richy1337/Verity/issues/29}{Issue \#29}).\\
 \addlinespace
 2026-11-21 & Calvin Salsali, Raymond Tao, Jaden Moore, Richard Han & Refactored HA per TA rubric (\href{https://github.com/richy1337/Verity/issues/62}{Issues \#62}--\href{https://github.com/richy1337/Verity/issues/65}{\#65}, \href{https://github.com/richy1337/Verity/issues/57}{\#57}, \href{https://github.com/richy1337/Verity/issues/58}{\#58}, \href{https://github.com/richy1337/Verity/issues/60}{\#60}, \href{https://github.com/richy1337/Verity/issues/66}{\#66}, \href{https://github.com/richy1337/Verity/issues/67}{\#67}): fixed hazard-vs.-harm wording, removed unsupported qualitative likelihood scales and conditional risk reductions, expanded \hyperref[haz:H7]{H7} for concurrent valid-traffic bursts, required a plain-language false-positive notice on flagged results (\hyperref[haz:H1]{H1}), clarified service/provider/offline boundaries, mapped direct standards in Table~\ref{TblHAStandards}, condensed FMEA rows with clear horizontal separators, updated verification disclosures, and rewrote individual reflections.\\
+\addlinespace
+2026-12-15 & Calvin Salsali, Raymond Tao, Jaden Moore, Richard Han & Revision~0 scope sync (\href{https://github.com/richy1337/Verity/issues/107}{Issues \#107}--\href{https://github.com/richy1337/Verity/issues/108}{\#108}): synced Option~A Fraud \& Scam Risk Detection (selected text, embedded URLs, optional user-consented page hostname only) under \hyperref[SR2]{SR2}/\texttt{FR5}; recorded Rev~0 retirement of statistical AI-image classification ($23.8\%$--$55.2\%$ authentic \FPR{} in Fall pilot/PR~\#104) in favour of local \EXIF{}/\CTwoPA{} provenance (\texttt{FR13}) and optional \texttt{FR8}-consented SynthID watermark checks with explicit non-guarantee disclosure and manual \texttt{synthid.com} fallback.\\
 \bottomrule
 \end{tabularx}
 
@@ -193,7 +195,7 @@ Table~\ref{TblHAAcronyms} lists each acronym used in this document and links to 
 This section introduces Verity, explains the engineering purpose of this Hazard Analysis (\HA{}), defines the safety terminology used throughout, and outlines the document structure.
 
 \subsection{System Context}
-Verity is a user-triggered Chromium browser extension and backend analysis pipeline developed by Team~23 in McMaster University's SFWRENG 4G06 Capstone course. It helps web readers, students, educators, and community moderators evaluate selected webpage text and static images for Artificial Intelligence (\AI{}) generation and manipulation signals, presenting source-tagged evidence, explicit limitations, and next verification steps.
+Verity is a user-triggered Chromium browser extension and backend analysis pipeline developed by Team~23 in McMaster University's SFWRENG 4G06 Capstone course. It helps web readers, students, educators, and community moderators evaluate selected webpage text (for Artificial Intelligence (\AI{}) generation and Option~A fraud/scam risk indicators using selected text, embedded URLs, and an optional user-consented current page hostname only) and static images (for local \EXIF{}/\CTwoPA{} provenance plus an optional \texttt{FR8}-consented external SynthID watermark check, with statistical AI-image classification retired for Revision~0), presenting source-tagged evidence, explicit limitations, and next verification steps.
 
 Whereas physical control systems risk kinetic or thermal harm, Verity operates as socio-technical decision-support software that processes arbitrary, potentially sensitive web inputs. Consequently, Machine Learning (\ML{}) misclassifications, ungrounded explanations, race conditions, or data leaks inside Verity create non-physical \textbf{harm}: false academic or reputational accusations, financial deception, privacy breaches, and browser or service compromise.
 
@@ -214,8 +216,8 @@ Section~\ref{sec:scope} categorizes losses and direct standards. Section~\ref{se
 This analysis covers both the live browser assessment path (\hyperref[comp:C1]{C1}--\hyperref[comp:C6]{C6}) and offline benchmark evaluation (\hyperref[comp:C7]{C7}). System failures can cause six categories of stakeholder harm:
 
 \begin{enumerate}[leftmargin=*, noitemsep]
-    \item \textbf{Reputational Accusation \& Cultural Fairness Harm (\hyperref[haz:H1]{H1}, \hyperref[haz:H5]{H5}):} Flagging authentic prose or photography as synthetic—especially with accusatory framing—can wrongly accuse innocent writers; detectors show elevated false-positive rates (\FPR{}) on non-native English (\ESL{}) prose \cite{Liang2023ESL}, and social platforms strip \EXIF{}/\CTwoPA{} camera tags.
-    \item \textbf{Financial \& Civic Deception Harm (\hyperref[haz:H2]{H2}, \hyperref[haz:H6]{H6}):} Missed synthetic scams or silent timeouts rendered ``low risk'' mislead users on high-stakes listings or news.
+    \item \textbf{Reputational Accusation \& Cultural Fairness Harm (\hyperref[haz:H1]{H1}, \hyperref[haz:H5]{H5}):} Flagging authentic prose, benign listings, or genuine photography as synthetic or fraudulent---especially with accusatory framing---can wrongly accuse innocent authors or sellers; text detectors show elevated false-positive rates (\FPR{}) on non-native English (\ESL{}) prose \cite{Liang2023ESL}, social platforms strip \EXIF{}/\CTwoPA{} tags, and statistical AI-image detectors produced $23.8\%$--$55.2\%$ authentic \FPR{} in our Fall pilot and PR~\#104 (motivating their Revision~0 retirement).
+    \item \textbf{Financial \& Civic Deception Harm (\hyperref[haz:H2]{H2}, \hyperref[haz:H6]{H6}):} Missed synthetic scams, unflagged phishing/fraud cues, non-SynthID synthetic imagery misread as camera-original, or silent timeouts rendered ``low risk'' mislead users on high-stakes listings or news.
     \item \textbf{Automation Bias \& Epistemic Harm (\hyperref[haz:H3]{H3}, \hyperref[haz:H5]{H5}, \hyperref[haz:H8]{H8}):} Uncalibrated percentages (``91\% fake''), injected citations, or stale async overwrites erode critical verification.
     \item \textbf{Privacy \& Confidentiality Loss (\hyperref[haz:H4]{H4}, \hyperref[haz:H9]{H9}):} Unscoped DOM scraping, unconsented external transfers, retained \PII{} payloads, or session leaks violate user privacy and \PIPEDA{}.
     \item \textbf{Client Security \& Availability Loss (\hyperref[haz:H7]{H7}):} Unsanitized web payloads enable \XSS{}, while decompression bombs or valid traffic bursts cause Denial of Service (\DoS{}).
@@ -261,12 +263,12 @@ Figure~\ref{fig:hazard-boundary} defines Verity's software boundary, separating 
 
 \subsection{Components Inside the System Boundary (\texttt{C1}--\texttt{C7})}
 \begin{enumerate}[leftmargin=*]
-    \item \phantomsection\label{comp:C1}\textbf{C1 --- Browser Extension Capture \& Permission Controller:} Desktop Chromium \MVThree{} content/background logic. Captures only explicit user selections via least-privilege active-tab access and previews modality bounds prior to submission (\texttt{FR1}, \hyperref[SR8]{SR8}; hazard \hyperref[haz:H4]{H4}).
-    \item \phantomsection\label{comp:C2}\textbf{C2 --- Result Display \& Uncertainty \UI{}:} Isolated extension result card rendering the five request states, source-tagged evidence items, false-positive warning, uncertainty limitations, and next verification steps (\texttt{FR3}--\texttt{FR7}, \hyperref[SR1]{SR1}--\hyperref[SR5]{SR5}; hazards \hyperref[haz:H1]{H1}, \hyperref[haz:H2]{H2}, \hyperref[haz:H5]{H5}, \hyperref[haz:H8]{H8}).
+    \item \phantomsection\label{comp:C1}\textbf{C1 --- Browser Extension Capture \& Permission Controller:} Desktop Chromium \MVThree{} content/background logic. Captures only explicit user selections via least-privilege active-tab access (plus an optional user-consented current page hostname only for text fraud/scam checks---never full URLs, query strings, paths, or cookies) and previews modality bounds prior to submission (\texttt{FR1}, \hyperref[SR8]{SR8}; hazard \hyperref[haz:H4]{H4}).
+    \item \phantomsection\label{comp:C2}\textbf{C2 --- Result Display \& Uncertainty \UI{}:} Isolated extension result card rendering the five request states, source-tagged evidence items, false-positive warning, non-accusatory fraud/scam risk cues, explicit SynthID non-guarantee disclosure, uncertainty limitations, and next verification steps including a manual \texttt{synthid.com} fallback link (\texttt{FR3}--\texttt{FR7}, \hyperref[SR1]{SR1}--\hyperref[SR5]{SR5}; hazards \hyperref[haz:H1]{H1}, \hyperref[haz:H2]{H2}, \hyperref[haz:H5]{H5}, \hyperref[haz:H8]{H8}).
     \item \phantomsection\label{comp:C3}\textbf{C3 --- Input Validation \& Sanitization Gate:} Service ingress validating UTF-8 text bounds (\MinTextLength{}--\MaxTextLength{}), static image formats (\texttt{PNG}/\texttt{JPEG}/\texttt{WebP}), byte size ($\le \MaxImageSize{}$), pixel dimensions (\MinImageDim{} to \MaxImageDim{}), and script stripping prior to inference (\texttt{FR2}, \hyperref[SR6]{SR6}; hazards \hyperref[haz:H2]{H2}, \hyperref[haz:H7]{H7}).
     \item \phantomsection\label{comp:C4}\textbf{C4 --- Request Isolation \& State Coordinator:} Assigns a cryptographically random, unguessable per-request token (\UUID{}v4 \texttt{req\_\allowbreak{}id}) bound to the initiating session, enforces \MaxResponseTime{} deadlines, handles cancellations, admits concurrent traffic up to \MaxConcurrentReqs{}, and gates optional external transfers (\texttt{FR6}, \texttt{FR8}, \texttt{FR10}, \texttt{FR11}, \hyperref[SR4]{SR4}, \hyperref[SR7]{SR7}, \hyperref[SR9]{SR9}; hazards \hyperref[haz:H6]{H6}, \hyperref[haz:H8]{H8}, \hyperref[haz:H9]{H9}).
     \item \phantomsection\label{comp:C5}\textbf{C5 --- Ephemeral Privacy \& Buffer Lifecycle Handler:} Blocks all persistent writes/logging of raw selections and stops request work while releasing application-owned transient payload references within \MaxRetentionTime{} of terminal completion, error, or cancellation (\texttt{FR9}, \texttt{NFR4}, \hyperref[SR8]{SR8}; hazard \hyperref[haz:H4]{H4}).
-    \item \phantomsection\label{comp:C6}\textbf{C6 --- Signal Detection \& Grounded Evidence Engine:} Runs text/image detectors, \EXIF{}/\CTwoPA{} checks, domain/genre gates, and abstention logic, outputting source-tagged evidence (Observed Signal, External Reference, Model Inference) immune to injection (\texttt{FR3}, \texttt{FR4}, \texttt{FR7}, \texttt{FR13}, \hyperref[SR1]{SR1}--\hyperref[SR5]{SR5}; hazards \hyperref[haz:H1]{H1}--\hyperref[haz:H3]{H3}, \hyperref[haz:H6]{H6}).
+    \item \phantomsection\label{comp:C6}\textbf{C6 --- Signal Detection \& Grounded Evidence Engine:} Runs text \AI{}-generation and Option~A fraud/scam risk indicators (selected text, embedded URLs, optional consented page hostname only), local in-memory \EXIF{}/\CTwoPA{} provenance checks plus optional \texttt{FR8}-consented SynthID watermark checks (statistical pixel-based AI-image classification retired in Revision~0), domain/genre gates, and abstention logic, outputting source-tagged evidence (Observed Signal, External Reference, Model Inference) immune to injection (\texttt{FR3}, \texttt{FR4}, \texttt{FR7}, \texttt{FR13}, \hyperref[SR1]{SR1}--\hyperref[SR5]{SR5}; hazards \hyperref[haz:H1]{H1}--\hyperref[haz:H3]{H3}, \hyperref[haz:H6]{H6}).
     \item \phantomsection\label{comp:C7}\textbf{C7 --- Offline Benchmark \& Fairness Evaluation Workflow:} \CLI{} evaluation pipeline executing frozen candidate models on source-disjoint held-out datasets, logging eligibility/group/outcome records, full-population diagnostics, and \ESL{}/recompression slices (\texttt{FR12}, \texttt{FR14}, \texttt{NFR1}, \texttt{NFR7}, \texttt{NFR10}; hazard \hyperref[haz:H10]{H10}).
 \end{enumerate}
 
@@ -274,7 +276,7 @@ Figure~\ref{fig:hazard-boundary} defines Verity's software boundary, separating 
 \begin{itemize}[leftmargin=*]
     \item \textbf{Primary User:} Selects webpage items, grants or denies optional external transfer consent, and interprets evidence/limitations.
     \item \textbf{Host Webpage \& Browser Runtime:} Untrusted third-party sites inside Chromium; all selected DOM data is treated as potentially hostile.
-    \item \textbf{Optional External Provider:} Third-party API outside Team~23 control; disabled without documented zero-retention parity and per-request \HTTPS{} consent (\hyperref[SR4]{SR4}, \hyperref[SR8]{SR8}).
+    \item \textbf{Optional External Provider:} Third-party API outside Team~23 control (e.g., optional Google Vertex AI Verify AI SynthID watermark verification for images); disabled without documented zero-retention parity and per-request \HTTPS{} consent (\hyperref[SR4]{SR4}, \hyperref[SR8]{SR8}).
     \item \textbf{External Benchmark Corpora:} Read-only public evaluation datasets (e.g., HC3, RAID, GenImage) accessed solely by \hyperref[comp:C7]{C7}.
 \end{itemize}
 
@@ -342,21 +344,21 @@ Following IEC 60812 \cite{IEC60812}, every internal component (\hyperref[comp:C1
 \endfoot
 
 \phantomsection\label{haz:H1}\textbf{H1} (S3)\newline \hyperref[comp:C6]{C6}, \hyperref[comp:C2]{C2} &
-\textbf{False-Positive Flag:} Authentic prose (formal/\ESL{} \cite{Liang2023ESL}) or re-compressed photo is flagged synthetic via domain shift, stripped \EXIF{}/\CTwoPA{}, or aggressive thresholds. &
-Wrongful academic or public accusation against innocent authors; \ESL{} bias. &
-\textbf{[Elimination]} Ban accusatory words (\hyperref[SR2]{SR2}); exclude opinion/satire from truth scoring (\texttt{FR4}).\newline
-\textbf{[Mitigation]} Show a \textbf{plain-language false-positive warning} on flagged results; enforce generation-domain gate returning \texttt{inconclusive} out of domain (\hyperref[SR1]{SR1}); separate stripped tags from forgery (\texttt{FR13}); meet \texttt{NFR1}/\texttt{NFR10} F1/coverage/delta/\FPR{} gates or restrict to descriptive signals.\newline
-\textbf{Verification:} Slices (\texttt{NFT-1}/\texttt{NFT-10}), tone rubric (\texttt{FT-5}), gate (\texttt{FT-6}), usability (\texttt{NFT-2}). &
+\textbf{False-Positive Flag:} Authentic prose (formal/\ESL{} \cite{Liang2023ESL}), legitimate listing text, or re-compressed photo is flagged synthetic or risky via domain shift, stripped \EXIF{}/\CTwoPA{}, or aggressive thresholds. &
+Wrongful academic, reputational, or fraud accusation against innocent authors/sellers; \ESL{} bias. &
+\textbf{[Elimination]} Ban accusatory/fraud-blame words (\hyperref[SR2]{SR2}); exclude opinion/satire from truth scoring (\texttt{FR4}); \textbf{retire statistical AI-image classification in Rev~0} after Fall pilot/PR~\#104 clean/recompressed authentic \FPR{} hit $23.8\%$--$55.2\%$ ($> 10\%$ \texttt{MAX\_FPR}).\newline
+\textbf{[Mitigation]} Show a \textbf{plain-language false-positive warning} on flagged text/scam results; enforce generation-domain gate returning \texttt{inconclusive} out of domain (\hyperref[SR1]{SR1}); separate stripped tags from forgery (\texttt{FR13}); meet \texttt{NFR1}/\texttt{NFR10} gates (with ceiling-aware baseline rule) or restrict to descriptive signals.\newline
+\textbf{Verification:} Slices (\texttt{NFT-1}/\texttt{NFT-10}), tone rubric (\texttt{FT-5}), gate (\texttt{FT-6}), provenance (\texttt{FT-9}), usability (\texttt{NFT-2}). &
 \hyperref[SR1]{SR1}, \hyperref[SR2]{SR2}; \texttt{FR3}--\texttt{FR5}, \texttt{FR13}, \texttt{FR14}; \texttt{NFR1}, \texttt{NFR2}, \texttt{NFR10}.\\
 \midrule
 
 \phantomsection\label{haz:H2}\textbf{H2} (S3)\newline \hyperref[comp:C6]{C6}, \hyperref[comp:C3]{C3}, \hyperref[comp:C2]{C2} &
-\textbf{False-Negative Reassurance:} Synthetic scam/edit evades detector via unseen generator, paraphrasing, or tiny inputs and renders clean. &
+\textbf{False-Negative Reassurance:} Synthetic scam/edit evades text/scam indicators, lacks \CTwoPA{} or SynthID watermark (e.g., non-Google generator), or uses tiny inputs and renders clean. &
 Financial fraud or reliance on deceptive media under false confidence. &
-\textbf{[Elimination]} Reject $< \MinTextLength{}$ text and $< \MinImageDim{}$ images pre-inference (\texttt{FR2}, \hyperref[SR6]{SR6}); ban ``guaranteed authentic/safe'' claims (\hyperref[SR3]{SR3}).\newline
-\textbf{[Mitigation]} Return \texttt{inconclusive} on weak evidence (\hyperref[SR1]{SR1}) with verification steps (\texttt{FR5}).\newline
-\textbf{Verification:} Bounds (\texttt{FT-2}/\texttt{FT-3}), claim ban (\texttt{FT-7}), recall (\texttt{NFT-1}). &
-\hyperref[SR1]{SR1}, \hyperref[SR3]{SR3}, \hyperref[SR6]{SR6}; \texttt{FR2}, \texttt{FR4}, \texttt{FR5}; \texttt{NFR1}.\\
+\textbf{[Elimination]} Reject $< \MinTextLength{}$ text and $< \MinImageDim{}$ images pre-inference (\texttt{FR2}, \hyperref[SR6]{SR6}); ban ``guaranteed authentic/safe'' and ``not fraud'' claims (\hyperref[SR3]{SR3}, \texttt{FR5}).\newline
+\textbf{[Mitigation]} Return \texttt{inconclusive} on weak/absent provenance or undetected watermark (\hyperref[SR1]{SR1}); display explicit SynthID non-guarantee disclosure and actionable verification steps including a manual \texttt{synthid.com} link (\texttt{FR5}, \texttt{FR13}).\newline
+\textbf{Verification:} Bounds (\texttt{FT-2}/\texttt{FT-3}), claim ban (\texttt{FT-7}), provenance/SynthID (\texttt{FT-9}), recall (\texttt{NFT-1}). &
+\hyperref[SR1]{SR1}, \hyperref[SR3]{SR3}, \hyperref[SR6]{SR6}; \texttt{FR2}, \texttt{FR4}, \texttt{FR5}, \texttt{FR13}; \texttt{NFR1}.\\
 \midrule
 
 \phantomsection\label{haz:H3}\textbf{H3} (S3)\newline \hyperref[comp:C6]{C6} &
@@ -368,10 +370,10 @@ User misled by fake citations or attacker-forced safe verdict. &
 \midrule
 
 \phantomsection\label{haz:H4}\textbf{H4} (S3)\newline \hyperref[comp:C1]{C1}, \hyperref[comp:C5]{C5} &
-\textbf{Unscoped Capture / Retention Leak:} Unselected DOM read, unconsented external API transfer, or crash/cancel leaves temp buffers. &
-Exposure of private \PII{}/drafts violating \PIPEDA{} \cite{PIPEDA}. &
-\textbf{[Elimination, sinks]} Ban persistent disk/log sinks for raw payloads.\newline
-\textbf{[Mitigation]} Audit active-tab selection; disable external APIs without retention parity + \texttt{FR8} consent; stop work and release transient refs within \MaxRetentionTime{} across all exits (\hyperref[SR8]{SR8}, \texttt{FR9}, \texttt{FR11}).\newline
+\textbf{Unscoped Capture / Retention Leak:} Unselected DOM read, full URL/query-string/cookie capture beyond opted-in hostname, unconsented external API (e.g., SynthID) transfer, or crash/cancel leaves temp buffers. &
+Exposure of private \PII{}/drafts/URL tokens violating \PIPEDA{} \cite{PIPEDA}. &
+\textbf{[Elimination, sinks]} Ban persistent disk/log sinks for raw payloads and ban full-URL/query-string/cookie collection.\newline
+\textbf{[Mitigation]} Audit active-tab selection and hostname-only opt-in; disable external APIs (incl.\ Vertex AI Verify AI) without retention parity + \texttt{FR8} consent; stop work and release transient refs within \MaxRetentionTime{} across all exits (\hyperref[SR8]{SR8}, \texttt{FR9}, \texttt{FR11}).\newline
 \textbf{Verification:} Capture (\texttt{FT-1}), consent (\texttt{FT-11}), zero-persistence (\texttt{FT-12}, \texttt{NFT-4}). &
 \hyperref[SR8]{SR8}; \texttt{FR1}, \texttt{FR8}, \texttt{FR9}, \texttt{FR11}; \texttt{NFR4}, \texttt{NFR.E.3}.\\
 \midrule
@@ -446,13 +448,13 @@ Table~\ref{TblRiskRegister} assigns proposed verification owners and open releas
 \endhead
 \bottomrule
 \endfoot
-\hyperref[haz:H1]{H1} & S3: Wrongful accusation / \ESL{} bias & Raymond Tao & Open: pass \texttt{NFR1}/\texttt{NFR10} subgroup \FPR{}, coverage, and $+0.10$ delta gates; verify false-positive notice and non-accusatory UI copy (\texttt{FT-5}, \texttt{FT-6}, \texttt{NFT-1}, \texttt{NFT-10}); restrict to descriptive output if missed.\\
+\hyperref[haz:H1]{H1} & S3: Wrongful accusation / \ESL{} bias & Raymond Tao & Open: pass retained text \texttt{NFR1}/\texttt{NFR10} subgroup \FPR{}, coverage, and ceiling-aware delta gates (statistical AI-image classifier retired in Rev~0); verify false-positive notice and non-accusatory AI/fraud UI copy (\texttt{FT-5}, \texttt{FT-6}, \texttt{FT-9}, \texttt{NFT-1}, \texttt{NFT-10}); restrict to descriptive output if missed.\\
 \midrule
-\hyperref[haz:H2]{H2} & S3: Financial / deception harm & Raymond Tao & Open: verify pre-inference bounds reject $<150\text{ chars}$ and $<64\times64\text{ px}$ (\texttt{FT-2}, \texttt{FT-3}), claim ban (\texttt{FT-7}), and recall on held-out corpora (\texttt{NFT-1}).\\
+\hyperref[haz:H2]{H2} & S3: Financial / deception harm & Raymond Tao & Open: verify pre-inference bounds reject $<150\text{ chars}$ and $<64\times64\text{ px}$ (\texttt{FT-2}, \texttt{FT-3}), claim ban and SynthID non-guarantee + \texttt{synthid.com} fallback (\texttt{FT-7}, \texttt{FT-9}), and text/scam recall on held-out corpora (\texttt{NFT-1}).\\
 \midrule
 \hyperref[haz:H3]{H3} & S3: Injected / fake citations & Richard Han & Open: verify zero injected instructions alter outcomes or citations across clean/injected twins and non-empty locators (\texttt{FT-5}, \texttt{FT-8}, \texttt{FT-9}).\\
 \midrule
-\hyperref[haz:H4]{H4} & S3: Privacy / retention leak & Richard Han & Open: audit active-tab capture (\texttt{FT-1}), declined consent blocks transfer (\texttt{FT-11}), zero persistent writes, and $\le 1.0\text{ s}$ release on all terminal paths (\texttt{FT-12}, \texttt{NFT-4}); external APIs disabled without parity.\\
+\hyperref[haz:H4]{H4} & S3: Privacy / retention leak & Richard Han & Open: audit active-tab and hostname-only capture (\texttt{FT-1}), declined SynthID/provider consent blocks transfer (\texttt{FT-11}), zero persistent writes, and $\le 1.0\text{ s}$ release on all terminal paths (\texttt{FT-12}, \texttt{NFT-4}); external APIs disabled without parity.\\
 \midrule
 \hyperref[haz:H5]{H5} & S3: Score automation bias & Calvin Salsali & Open: verify absence of uncalibrated percentages (\texttt{FT-5}, \texttt{FT-7}) and $\ge 80\%$ uncoached user comprehension including false-positive notice (\texttt{NFT-2}, $n \ge 10$).\\
 \midrule
@@ -547,7 +549,7 @@ Table~\ref{TblHazardTraceSummary} maps hazards \hyperref[haz:H1]{H1}--\hyperref[
 % ======================================================================
 \section{Roadmap}\label{sec:roadmap}
 
-This section aligns implementation and verification of \hyperref[SR1]{SR1}--\hyperref[SR9]{SR9} with Team~23's 2026--2027 milestone schedule and records hardening items deferred beyond the capstone timeline. All latency and cleanup constants (e.g., $\MaxRetentionTime{}=1.0\text{ s}$ with zero persistent raw writes) remain provisional engineering targets until live \VnV{} tests execute.
+This section aligns implementation and verification of \hyperref[SR1]{SR1}--\hyperref[SR9]{SR9} with Team~23's 2026--2027 milestone schedule and records hardening items deferred beyond the capstone timeline. All latency, memory, and cleanup constants (e.g., $\MaxRetentionTime{}=1.0\text{ s}$ with zero persistent raw writes) reflect the UX, RAM, and statistical error budgets justified in \SRS{} Table~6 and remain open verification gates until live \VnV{} tests execute.
 
 \subsection{Safety Controls Planned Within the Capstone Timeline}
 
